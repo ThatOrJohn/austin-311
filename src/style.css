@@ -769,3 +769,14 @@ td:first-child {
     min-height: 40px;
   }
 }
+.comparison {
+  margin-top: 24px;
+  padding-bottom: 0;
+}
+.comparison table {
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.comparison .switch {
+  margin-bottom: 8px;
+}

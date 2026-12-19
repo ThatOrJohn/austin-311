@@ -3,7 +3,11 @@
   "functions": {
     "api/live.py": {
       "maxDuration": 300,
-      "includeFiles": "{api/_seed.gz,grid.json,crosswalk.json,station.py,pipeline.py,replay.py}"
+      "includeFiles": "{api/_seed.gz,grid.json,crosswalk.json,station.py,pipeline.py,replay.py,challenger.py,weather.py,gfs-history.json}"
+    },
+    "api/traffic.py": {
+      "maxDuration": 300,
+      "includeFiles": "{station.py,snapshots.py,vercel.json}"
     }
   },
   "crons": [
@@ -22,6 +26,26 @@
     {
       "path": "/api/live?slot=retry",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/traffic?traffic=preissue",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/traffic?traffic=overnight",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/traffic?traffic=morning",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/traffic?traffic=afternoon",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/live?weather=prepare",
+      "schedule": "0 0 * * *"
     }
   ],
   "env": {

@@ -2,7 +2,7 @@ import station as s
 from station import *
 
 
-def scores(calls):
+def scores(calls, *, challenger=False):
     result = []
     for period in ["2025", "2026", "live"]:
         rows = [
@@ -34,10 +34,17 @@ def scores(calls):
                 ]
             )
         a, b, c, d = np.array([r["maps"] for r in rows]).transpose(1, 0, 2)[:, :, :-1]
+        models = [(a, b), (c, d)]
+        if challenger:
+            # Keep the same weekday mean b for defining busy cells.
+            p2, m2 = np.array([r["challenger"]["maps"] for r in rows]).transpose(
+                1, 0, 2
+            )[:, :, :-1]
+            models = [(c, d), (p2, m2)]
         for name, mask in [("All", b >= 0), ("Busy", b >= 1), ("Quiet", b < 1)]:
             true = v[:, :-1][mask]
             out = dict(label=name, n=int(mask.sum()), metrics=[])
-            for p, m in [(a, b), (c, d)]:
+            for p, m in models:
                 q = p[mask]
                 bins = []
                 for j in range(10):

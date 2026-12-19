@@ -84,3 +84,11 @@ The category model uses calendar, lagged mix, volumes and recency. The only targ
 | 2026 | 26.7% / 49.4% | 26.7% / 50.9% | .08084 → .07869 | .4940 → .4879 |
 
 Display the global baseline for next request because top-one tied. Display the learned map because both errors fell in both windows. Weighted absolute calibration error in ten bands fell from .022 to .007 in 2026. For a promotion, document gains on the same dates, check busy and quiet slices and require no material calibration regression. Change VERSION and preserve old calls. There is no automatic promotion.
+
+## Traffic collection and feature experiments
+
+[Feature replay results](docs/feature-replay.md) compare holiday, overnight and weather inputs against v1. Traffic collection runs independently of model issuance. Four authenticated Vercel jobs call /api/traffic?traffic=preissue, overnight, morning and afternoon during the 00, 06, 12 and 18 UTC hours respectively. The 00 UTC collection precedes the default 8 PM Central issue.
+
+Private Blob paths traffic/signals/YYYY-MM/ and traffic/incidents/YYYY-MM/ hold gzip JSON snapshots named by receipt time in Unix nanoseconds. Each records a query, field order and rows with resolution 7 H3 cells. Use only snapshots received before issue. [Signal status](https://data.austintexas.gov/d/5zpr-dehc) shows reported states, including communication problems. Codes 2 and 7 indicate unscheduled flash. Missing signals have unknown state. [Traffic incidents](https://data.austintexas.gov/d/dx9v-zd7x) cover a rolling 24 hours by publication time. Deduplicate by report ID across snapshots. Use the latest version available at issue.
+
+A failure on either feed logs an error, records a separate private traffic/failures/ entry when storage is available, and retains successful writes. Check both Stored messages in Vercel logs after a manual trigger with `vercel crons run '/api/traffic?traffic=preissue'`. The trigger acknowledgement alone does not confirm persistence.

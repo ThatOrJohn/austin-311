@@ -3,7 +3,9 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 from vercel.blob import sync as blob
 from station import SEED_KEY, Path
-from pipeline import clock, execute, encode, pack, json, gzip
+from pipeline import clock, execute, encode, pack, json, gzip, restore, public
+import station as s
+import challenger
 
 
 def get(key):
@@ -22,6 +24,16 @@ def put(key, value, overwrite=False):
         content_type="application/octet-stream",
         cache_control_max_age=60,
     )
+
+
+def preflight():
+    d = str(s.datetime.fromtimestamp(clock(), s.CT).date() + s.DAY)
+    cache = challenger.prepare(d, get, put)
+    probe = challenger.predict(restore(get("ledger.gz") or {}), d, cache)
+    print(
+        "Challenger preflight", d, probe["trained"], len(probe["maps"][0]), flush=True
+    )
+    return {"target": d, "trained": probe["trained"]}
 
 
 def run():
@@ -63,7 +75,19 @@ def run():
         for i, settled in enumerate(row.get("results", [])):
             if settled["time"] >= ts:
                 put(f"truth/{row['date']}-{i}.gz", settled)
+    # Publish production first. Weather, fitting and challenger storage can fail independently.
     put("public.gz", result, True)
+    try:
+        for row in reversed(state.get("calls", [])):
+            if row["version"] == "v1" and "challenger" not in row:
+                if challenger.attach(state, row, get, put):
+                    save(state)
+                    put("public.gz", public(state), True)
+                    print("Challenger frozen", row["date"], flush=True)
+            if row["start"] <= ts:
+                break
+    except Exception:
+        traceback.print_exc()
     return {"sync": result["sync"], "calls": len(result["days"])}
 
 
@@ -78,9 +102,15 @@ class handler(BaseHTTPRequestHandler):
                     self.headers.get("Authorization", ""), "Bearer " + secret
                 ):
                     return self.send_error(401)
-                data = run()
+                data = (
+                    preflight()
+                    if urlsplit(self.path).query == "weather=prepare"
+                    else run()
+                )
             else:
                 data = get("public.gz") or {"days": [], "scores": []}
+                if "comparison" not in data:
+                    data["comparison"] = challenger.comparison(data["days"])
                 cache = "public, s-maxage=180, stale-while-revalidate=120"
         except Exception:
             traceback.print_exc()

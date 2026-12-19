@@ -146,6 +146,112 @@ function MapPanel({ cells, r, selected, pick, layer }) {
   }, [r, selected, layer]);
   return <div className="map" ref={node} />;
 }
+function Comparison({ record }) {
+  const [period, choose] = useState("overall");
+  const [slice, select] = useState(0);
+  const score =
+    record.daily.find((row) => row.first === period) || record[period];
+  const zone = score?.maps[slice];
+  return (
+    <section className="comparison" aria-label="Map comparison">
+      <h2>Current map vs. holidays + weather</h2>
+      <p>
+        Only days forecast by both models before midnight count. The current map
+        stays on display.
+      </p>
+      <p>
+        {record.overall?.n || 0} settled · {record.pending.length} awaiting
+        results · {record.unpaired.length} without a pair
+      </p>
+      {score && (
+        <>
+          <select
+            aria-label="Comparison period"
+            value={period}
+            onChange={(e) => choose(e.target.value)}
+          >
+            <option value="overall">All paired days</option>
+            <option value="recent">Last 30 paired days</option>
+            {[...record.daily].reverse().map((row) => (
+              <option key={row.first} value={row.first}>
+                {row.first}
+              </option>
+            ))}
+          </select>
+          <div className="switch">
+            {score.maps.map((z, i) => (
+              <button
+                key={z.label}
+                aria-pressed={slice === i}
+                onClick={() => select(i)}
+              >
+                {z.label}
+              </button>
+            ))}
+          </div>
+          <p>
+            {score.first}
+            {score.first !== score.last && " – " + score.last} ·{" "}
+            {zone.n.toLocaleString()} cell-days
+          </p>
+          {zone.n > 0 ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Map</th>
+                  <th>Brier ↓</th>
+                  <th>Count MAE ↓</th>
+                  <th>Calibration error ↓</th>
+                </tr>
+              </thead>
+              <tbody>
+                {zone.metrics.map(([b, m, bins], i) => (
+                  <tr key={i}>
+                    <td>{i ? "Holidays + weather" : "Current"}</td>
+                    <td>{b.toFixed(5)}</td>
+                    <td>{m.toFixed(5)}</td>
+                    <td>
+                      {(
+                        bins.reduce(
+                          (sum, [p, y, n]) => sum + Math.abs(p - y) * n,
+                          0,
+                        ) / zone.n
+                      ).toFixed(5)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>No cells in this group.</p>
+          )}
+          <p>
+            Lower is better. Brier measures the chance of any reports. Count MAE
+            is the average absolute miss per cell. Calibration error measures
+            how closely probabilities match observed frequencies.
+          </p>
+        </>
+      )}
+      <p>
+        Forecast data from{" "}
+        <a href="https://open-meteo.com/en/docs/previous-runs-api">
+          Open-Meteo
+        </a>{" "}
+        ·{" "}
+        <a
+          download="map-comparison.json"
+          href={
+            "data:application/json," +
+            encodeURIComponent(JSON.stringify(record))
+          }
+        >
+          Download comparison ↓
+        </a>
+      </p>
+    </section>
+  );
+}
+
 function Score({ score }) {
   const [slice, set] = useState(0);
   if (!score) return <p>Waiting for settled forecasts.</p>;
@@ -866,7 +972,12 @@ function App() {
                 </p>
               </section>
             )}
-            <div id="record" className="columns">
+            <div id="record">
+              {live && feed.comparison && (
+                <Comparison record={feed.comparison} />
+              )}
+            </div>
+            <div className="columns">
               <Score
                 score={scores?.find(
                   (v) => v.period === (live ? "live" : d?.slice(0, 4)),

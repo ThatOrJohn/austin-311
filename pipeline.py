@@ -152,6 +152,8 @@ def settle(state, rows, ts):
 
 
 def public(state):
+    from challenger import comparison
+
     calls = []
     for row in state.get("calls", []):
         r = row.copy()
@@ -166,6 +168,7 @@ def public(state):
         missed=state.get("missed", []),
         days=calls,
         scores=scores(calls),
+        comparison=comparison(calls),
         byVersion={
             version: scores([r for r in calls if r["version"] == version])
             for version in sorted({r["version"] for r in calls})

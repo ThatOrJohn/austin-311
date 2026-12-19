@@ -13,6 +13,8 @@ config = Path("vercel.json")
 v = json.loads(config.read_text())
 v.setdefault("env", {})["ISSUE_HOUR_CT"] = str(args.hour)
 for entry in v["crons"]:
+    if not entry["path"].startswith("/api/live?slot="):
+        continue
     slot = entry["path"].split("=")[-1]
     if slot != "morning":
         offset = {"summer": 5, "winter": 6, "retry": 7}[slot]
