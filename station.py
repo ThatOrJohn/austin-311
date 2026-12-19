@@ -274,9 +274,19 @@ class History:
             **self.area_types(i),
         )
 
+    def actual_types(self, i):
+        start, stop = self.d.searchsorted([i, i + 1])
+        counts = np.zeros((len(grid) + 1, len(cats)), dtype=int)
+        np.add.at(counts, (self.b[start:stop], self.a[start:stop]), 1)
+        return [
+            [[int(j), int(row[j])] for j in np.argsort(-row, kind="stable") if row[j]]
+            for row in counts
+        ]
+
     def truth(self, i):
         if self.y[i] < 0:
             return None
         return dict(
+            actualTypes=self.actual_types(i),
             actual=int(self.y[i]), at=int(self.at[i]), counts=self.count[i].tolist()
         )

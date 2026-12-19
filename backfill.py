@@ -1,4 +1,4 @@
-"""Append only aggregate local category forecasts to the frozen replay."""
+"""Append only aggregate local category forecasts and outcomes to the frozen replay."""
 import gzip
 import json
 from pathlib import Path
@@ -22,6 +22,12 @@ def backfill(archive, rows):
         result = history.area_types(i)
         if result["likely"] != call["likely"]:
             raise ValueError(f"Historical rankings differ for {date}")
+        if "typeShares" in call and call["typeShares"] != result["typeShares"]:
+            raise ValueError(f"Predictions differ for {date}")
+        actual = history.actual_types(i)
+        if [sum(n for _, n in cell) for cell in actual] != call["counts"]:
+            raise ValueError(f"Actual totals differ for {date}")
+        call["actualTypes"] = actual
         call["typeShares"] = result["typeShares"]
         covered += sum(bool(v) for v in result["typeShares"][:-1])
     return covered
