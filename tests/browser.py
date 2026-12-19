@@ -9,18 +9,38 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(sys.argv[1] + "/?view=replay", wait_until="domcontentloaded")
         page.wait_for_selector(".big", timeout=16000)
+        page.get_by_label("Theme").select_option("light")
+        for option in page.locator(".theme option").all():
+            assert option.evaluate(
+                """el => {
+                    const style = getComputedStyle(el);
+                    return style.color === 'rgb(23, 46, 41)' &&
+                           style.backgroundColor === 'rgb(255, 253, 245)';
+                }"""
+            )
         page.wait_for_timeout(1700)
         page.screenshot(path=f"/tmp/austin{w}.png")
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
+        opacity = page.get_by_role("slider", name="Honeycomb opacity")
+        assert opacity.input_value() == "42"
+        cell = page.locator(".selected-cell")
+        opacity.press("Home")
+        assert cell.evaluate("el => getComputedStyle(el).fillOpacity") == "0"
+        page.get_by_text("vs. usual").click()
+        assert cell.evaluate("el => getComputedStyle(el).fillOpacity") == "0"
+        opacity.press("End")
+        assert cell.evaluate("el => getComputedStyle(el).fillOpacity") == "1"
+        opacity.fill("65")
         with page.expect_download(timeout=5000) as card:
-            page.get_by_text("Share forecast", exact=False).first.click()
+            page.get_by_role("button", name="Share forecast").click()
         assert card.value.suggested_filename.endswith(".png")
         page.get_by_label("Your guess").select_option(label="Potholes")
         page.get_by_text("Lock in & reveal").click()
         page.wait_for_selector(".bet")
         page.get_by_text("Quiet area ↑").click()
         page.get_by_label("Previous day").click()
-        page.wait_for_selector("select")
+        page.get_by_label("Your guess").wait_for()
+        assert opacity.input_value() == "65"
         page.get_by_text("Live calls", exact=True).click()
         page.wait_for_timeout(300)
         print(page.locator("main").inner_text()[:250], errors)
@@ -37,3 +57,86 @@ with sync_playwright() as p:
     page.get_by_text("Stale feed", exact=False).wait_for()
     page.get_by_text("Awaiting the first recorded call").wait_for()
     print("Stale and empty states passed")
+
+    mobile = b.new_page(
+        viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True
+    )
+    mobile.goto(sys.argv[1] + "/?view=replay", wait_until="domcontentloaded")
+    mobile.get_by_label("Theme").select_option("dark")
+    mobile.reload(wait_until="domcontentloaded")
+    mobile.wait_for_selector(".big")
+    assert mobile.get_by_label("Theme").input_value() == "dark"
+    session = mobile.context.new_cdp_session(mobile)
+
+    def swipe(xs):
+        for step in range(11):
+            session.send(
+                "Input.dispatchTouchEvent",
+                {
+                    "type": "touchMove" if step else "touchStart",
+                    "touchPoints": [{"x": x, "y": 620 - 10 * step} for x in xs],
+                },
+            )
+            mobile.wait_for_timeout(25)
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        mobile.wait_for_timeout(600)
+
+    def hex_top():
+        selected = mobile.locator(".leaflet-interactive[stroke-width='4']")
+        return selected.bounding_box()["y"] + mobile.evaluate("scrollY")
+
+    top = hex_top()
+    swipe([175])
+    assert mobile.evaluate("scrollY") > 50
+    assert abs(hex_top() - top) < 3
+    mobile.evaluate("scrollTo(0,0)")
+    swipe([150, 230])
+    assert mobile.evaluate("scrollY") == 0
+    assert hex_top() < top - 50
+    mobile.touchscreen.tap(255, 500)
+    mobile.wait_for_function("localStorage.getItem('cell') !== null")
+    preview = mobile.locator(".forecast-preview")
+    preview.wait_for()
+    types = mobile.locator("aside .common + strong").inner_text()
+    assert types in preview.locator(".preview-types").inner_text()
+    assert preview.locator("b").inner_text() == mobile.locator(".big").inner_text()
+    assert preview.locator("strong").inner_text() == mobile.locator("aside h2").inner_text()
+    assert mobile.evaluate("scrollY") == 0
+    actual = preview.locator(".preview-actual")
+    count = mobile.locator(".twins div:last-child b").inner_text()
+    assert actual.inner_text().startswith(f"Actual: {count} report")
+    mobile.screenshot(path="/tmp/austin-touch.png")
+    mobile.touchscreen.tap(140, 420)
+    assert preview.bounding_box()["y"] > 420
+    types = mobile.locator("aside .common + strong").inner_text()
+    assert types in preview.locator(".preview-types").inner_text()
+    assert preview.locator("b").inner_text() == mobile.locator(".big").inner_text()
+    mobile.get_by_label("Close area forecast").tap()
+    assert not preview.is_visible()
+    mobile.set_viewport_size({"width": 390, "height": 568})
+    mobile.touchscreen.tap(165, 400)
+    preview.wait_for()
+    box = preview.bounding_box()
+    assert box["y"] + box["height"] <= 568
+    assert mobile.evaluate("scrollY") == 0
+    def mock_counts(route):
+        response = route.fetch()
+        row = response.json()
+        if count is None:
+            row.pop("counts", None)
+        else:
+            row["counts"] = [count] * len(row["maps"][3])
+        route.fulfill(response=response, json=row)
+
+    mobile.route("**/replay/20*.json", mock_counts)
+    for count in (0, 1, None):
+        mobile.reload(wait_until="domcontentloaded")
+        mobile.wait_for_selector(".selected-cell")
+        mobile.touchscreen.tap(165, 400)
+        preview.wait_for(timeout=5000)
+        if count is None:
+            assert actual.count() == 0
+        else:
+            noun = "report" if count == 1 else "reports"
+            assert actual.inner_text() == f"Actual: {count} {noun}"
+    print("Theme persistence, mobile gestures and actual counts passed")

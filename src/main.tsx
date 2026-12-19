@@ -39,12 +39,12 @@ const get = async (url: string) => {
 };
 const rank = (p: number[]) => p.map((_, i) => i).sort((a, b) => p[b] - p[a]);
 const colors = [
-  "#b7cedc",
-  "#58cec6",
-  "#10a4ad",
-  "#3364c7",
-  "#543ca8",
-  "#b22d78",
+  "#c5d5c5",
+  "#73b7a6",
+  "#15766f",
+  "#e5ac39",
+  "#db581f",
+  "#97232b",
 ];
 const cuts = [0, 0.1, 0.25, 0.5, 0.75, 0.9];
 const color = (p: number) => colors[cuts.filter((t) => p >= t).length - 1];
@@ -52,8 +52,8 @@ const title = (s: string) => s[0].toUpperCase() + s.slice(1);
 function Logo() {
   return (
     <svg width="74" height="58" viewBox="0 0 85 66" aria-hidden>
-      <g stroke="#ffd447" strokeWidth="4">
-        <circle cx="55" cy="25" r="14" fill="#ffd447" />
+      <g stroke="#e97636" strokeWidth="4">
+        <circle cx="55" cy="25" r="14" fill="#e97636" />
         {Array.from({ length: 8 }, (_, i) => (
           <path
             key={i}
@@ -64,14 +64,14 @@ function Logo() {
       </g>
       <path
         d="M18 51C-2 51 0 28 15 27C18 6 46 7 49 26C70 21 75 51 58 51Z"
-        stroke="#102647"
+        stroke="#193e36"
         strokeWidth="4"
         fill="white"
       />
       <path
         d="M33 37H48L37 48H45L23 66L29 53H19Z"
-        fill="#ffd447"
-        stroke="#102647"
+        fill="#e97636"
+        stroke="#193e36"
         strokeWidth="2"
       />
     </svg>
@@ -86,13 +86,28 @@ function MapPanel({ cells, r, selected, pick, layer }) {
       zoomSnap: 0.25,
       minZoom: 9,
       maxZoom: 15,
-    }).setView([30.28, -97.745], 10.75);
+    }).setView([30.28, -97.745], 11);
     map.current = m;
+    // Leave pinch and two-finger pan to Leaflet's TouchZoom handler.
+    const el = m.getContainer();
+    const start = () => m.dragging.disable();
+    const end = (event: TouchEvent) => {
+      if (!event.touches.length) m.dragging.enable();
+    };
+    el.addEventListener("touchstart", start, true);
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+    const observer = new ResizeObserver(() => m.invalidateSize());
+    observer.observe(el);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
         '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(m);
     return () => {
+      observer.disconnect();
+      el.removeEventListener("touchstart", start, true);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
       m.remove();
     };
   }, []);
@@ -103,23 +118,23 @@ function MapPanel({ cells, r, selected, pick, layer }) {
       let p = r.maps[2][i],
         dif = r.maps[3][i] - r.maps[1][i];
       let poly = L.polygon(bound, {
-        color: i === selected ? "#071a35" : "#fff",
+        className: `hex ${!layer && p < 0.1 ? "low" : ""} ${i === selected ? "selected-cell" : ""}`,
+        color: "#fff",
         weight: i === selected ? 4 : 1,
-        fillOpacity: i === selected ? 0.88 : 0.69,
         fillColor: layer
           ? dif > 0.5
-            ? "#b22d78"
+            ? "#97232b"
             : dif > 0.1
-              ? "#ffb52e"
+              ? "#e8a533"
               : dif < -0.1
-                ? "#26709e"
-                : "#cad7df"
+                ? "#237b77"
+                : "#d3d1c1"
           : color(p),
       })
         .bindTooltip(
           pct(p) + " chance · " + r.maps[3][i].toFixed(1) + " expected",
         )
-        .on("click", () => pick(i))
+        .on("click", (event) => pick(i, event.originalEvent.clientY))
         .addTo(group);
       if (i === selected) poly.bringToFront();
     });
@@ -217,16 +232,22 @@ function Score({ score }) {
         ))}
       </div>
       <small>
-        Forecast in blue · observed in teal · grouped by 10-point bands
+        Forecast in orange · observed in green · grouped by 10-point bands
       </small>
     </section>
   );
 }
-function Board({ r, cells, cats, days, idx, live, go }) {
+function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
+  const [opacity, setOpacity] = useState(() => {
+    const saved = Number(localStorage.getItem("hexOpacity") ?? 42);
+    return saved >= 0 && saved <= 100 ? saved : 42;
+  });
+  useEffect(() => {
+    localStorage.setItem("hexOpacity", String(opacity));
+  }, [opacity]);
   const [layer, setLayer] = useState(false),
     [guess, guessSet] = useState(""),
-    [show, reveal] = useState(live),
-    [shared, share] = useState("");
+    [show, reveal] = useState(live);
   const [sel, pick] = useState(() =>
     cells.findIndex(
       (c) => c[3] === (params.get("cell") || localStorage.getItem("cell")),
@@ -240,14 +261,16 @@ function Board({ r, cells, cats, days, idx, live, go }) {
   const spike = rank(
     mean.slice(0, -1).map((v, j) => (usual[j] < 1 ? v - usual[j] : -Infinity)),
   )[0];
-  const [lat, lon, , ,] = cells[i],
-    name = cats[r.likely[i][0]] || "Requests";
+  const [lat, lon] = cells[i];
   const compass =
     Math.abs(lat - 30.267) < 0.025 && Math.abs(lon + 97.743) < 0.026
       ? "downtown"
       : ((lat > 30.29 ? "north" : lat < 30.24 ? "south" : "") +
           (lon < -97.77 ? "west" : lon > -97.72 ? "east" : "") || "central") +
         " Austin";
+  const actualCount = r.counts?.[i];
+  const commonTypes =
+    r.likely[i].map((j) => cats[j]).join(" · ") || "Limited history";
   const p = r.next[0],
     prev = days
       .slice(0, idx)
@@ -284,10 +307,39 @@ function Board({ r, cells, cats, days, idx, live, go }) {
       valid = false;
     };
   }, [i, r]);
-  function choose(j) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [previewPosition, setPreviewPosition] =
+    useState<React.CSSProperties | null>(null);
+  function choose(j, tapY?: number) {
+    if (tapY != null && viewport.current) {
+      // Place the forecast opposite the tap, even when only part of the map is visible.
+      const rect = viewport.current.getBoundingClientRect();
+      const top = Math.max(0, rect.top);
+      const bottom = Math.min(window.innerHeight, rect.bottom);
+      const above = tapY > (top + bottom) / 2;
+      setPreviewPosition(
+        above
+          ? { top: top - rect.top + 8 }
+          : { bottom: Math.max(22, rect.bottom - bottom + 8) },
+      );
+    } else {
+      setPreviewPosition(null);
+    }
     localStorage.setItem("cell", cells[j][3]);
     pick(j);
   }
+  useEffect(() => {
+    shareRef.current = send;
+    return () => {
+      shareRef.current = null;
+    };
+  });
+  const [shared, setShared] = useState("");
+  useEffect(() => {
+    if (!shared) return;
+    const timer = setTimeout(() => setShared(""), 5000);
+    return () => clearTimeout(timer);
+  }, [shared]);
   async function send() {
     const url = location.href + "&cell=" + cells[i][3],
       text =
@@ -302,9 +354,9 @@ function Board({ r, cells, cats, days, idx, live, go }) {
     canvas.width = 1080;
     canvas.height = 600;
     const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#102647";
+    ctx.fillStyle = "#193e36";
     ctx.fillRect(0, 0, 1080, 600);
-    ctx.fillStyle = "#ffda50";
+    ctx.fillStyle = "#ffc674";
     ctx.fillRect(0, 530, 1080, 70);
     ctx.font = 'italic 800 80px "Barlow Condensed"';
     ctx.fillText("Mostly Complainty", 54, 105);
@@ -331,7 +383,7 @@ function Board({ r, cells, cats, days, idx, live, go }) {
       54,
       466,
     );
-    ctx.fillStyle = "#102647";
+    ctx.fillStyle = "#193e36";
     ctx.font = "bold 26px sans-serif";
     ctx.fillText(url, 54, 575, 970);
     const blob = await new Promise<Blob>((done) => canvas.toBlob(done));
@@ -347,34 +399,84 @@ function Board({ r, cells, cats, days, idx, live, go }) {
       a.click();
       try {
         await navigator.clipboard.writeText(text + " " + url);
-        share("Link copied!");
+        setShared("Forecast downloaded and link copied");
       } catch {
-        share(url);
+        setShared("Forecast downloaded");
       }
     }
   }
   return (
     <>
-      <div className="headline">
-        <div>
-          <div className="label">Transportation & public works</div>
-          <h1>The Austin Complaint Forecast</h1>
+      {shared && (
+        <div className="status" role="status">
+          {shared}
         </div>
-        <button onClick={send}>{shared || "↗  Share forecast"}</button>
-      </div>
+      )}
       <article className="weather">
         <div className="chart">
           <div className="maptools">
+            <h2>
+              <Icon name="map" /> Forecast map
+            </h2>
+            <label className="opacity">
+              Opacity
+              <input
+                type="range"
+                aria-label="Honeycomb opacity"
+                min="0"
+                max="100"
+                value={opacity}
+                aria-valuetext={opacity + "%"}
+                onChange={(e) => setOpacity(e.target.valueAsNumber)}
+              />
+              <span>{opacity}%</span>
+            </label>
             <div className="switch">
               <button aria-pressed={!layer} onClick={() => setLayer(false)}>
-                Chance of a report
+                Report chance
               </button>
               <button aria-pressed={layer} onClick={() => setLayer(true)}>
-                Above usual?
+                vs. usual
               </button>
             </div>
           </div>
-          <MapPanel {...{ cells, r, selected: i, pick: choose, layer }} />
+          <div
+            ref={viewport}
+            className="viewport"
+            style={{ "--opacity": opacity / 100 } as React.CSSProperties}
+          >
+            <MapPanel {...{ cells, r, selected: i, pick: choose, layer }} />
+            {previewPosition !== null && (
+              <div className="forecast-preview" style={previewPosition}>
+                <div role="status">
+                  <strong>{title(compass)}</strong>
+                  <div>
+                    <b>{pct(chance[i])}</b> chance of a report
+                  </div>
+                  <div>
+                    {mean[i].toFixed(1)} expected · {usual[i].toFixed(1)} usual
+                  </div>
+                  {actualCount != null && (
+                    <div className="preview-actual">
+                      Actual: {actualCount}{" "}
+                      {actualCount === 1 ? "report" : "reports"}
+                    </div>
+                  )}
+                  <div className="preview-types">
+                    <span>Most common here</span>
+                    {commonTypes}
+                  </div>
+                </div>
+                <button
+                  aria-label="Close area forecast"
+                  onClick={() => setPreviewPosition(null)}
+                >
+                  ×
+                </button>
+              </div>
+            )}
+            <span className="gesture">Use two fingers to move the map</span>
+          </div>
           <div className="legend">
             {(layer
               ? ["Below", "Usual", "+0.1", "+0.5"]
@@ -384,7 +486,7 @@ function Board({ r, cells, cats, days, idx, live, go }) {
                 <i
                   style={{
                     background: layer
-                      ? ["#26709e", "#cad7df", "#ffb52e", "#b22d78"][j]
+                      ? ["#237b77", "#d3d1c1", "#e8a533", "#97232b"][j]
                       : colors[j],
                   }}
                 />
@@ -394,13 +496,18 @@ function Board({ r, cells, cats, days, idx, live, go }) {
           </div>
         </div>
         <aside>
-          <div className="label">Selected area / {title(compass)}</div>
-          <div className="big">{pct(chance[i])}</div>
-          <strong>chance of at least one report</strong>
-          <h2>
-            {name} {name === "Parking enforcement" ? "leads" : "in the mix"}{" "}
-            {compass === "downtown" ? "downtown" : "in " + compass}.
-          </h2>
+          <div className="label">
+            <Icon name="pin" />
+            Selected area
+          </div>
+          <h2>{title(compass)}</h2>
+          <div className="prob">
+            <div className="big">{pct(chance[i])}</div>
+            <strong>chance of at least one report</strong>
+          </div>
+          <div className="meter">
+            <div style={{ width: bar(chance[i]) }} />
+          </div>
           <div className="twins">
             <div>
               <b>{mean[i].toFixed(1)}</b>Expected
@@ -408,33 +515,25 @@ function Board({ r, cells, cats, days, idx, live, go }) {
             <div>
               <b>{usual[i].toFixed(1)}</b>Usual {fmt(r.date).slice(0, 3)}
             </div>
-            {r.counts && (
+            {actualCount != null && (
               <div>
-                <b>{r.counts[i]}</b>Actual
+                <b>{actualCount}</b>Actual
               </div>
             )}
           </div>
-          <p>
-            Common here ·{" "}
-            {r.likely[i].map((j) => cats[j]).join(", ") || "Limited history"}
-            <br />
-            {recent}
-          </p>
+          <div className="common">Most common here</div>
+          <strong>{commonTypes}</strong>
+          <p>{recent}</p>
           <div className="jump">
             <button onClick={() => choose(busy)}>Busiest area</button>
             <button onClick={() => choose(spike)}>Quiet area ↑</button>
           </div>
         </aside>
-        <footer>
-          <b>Citywide</b>{" "}
-          <strong>{mean.reduce((a, b) => a + b).toFixed(0)}</strong> reports
-          expected{" "}
-          <span>
-            Includes {mean.at(-1).toFixed(1)} outside the grid or missing a
-            location
-          </span>
-        </footer>
       </article>
+      <div className="note">
+        {note} Citywide totals include {mean.at(-1).toFixed(1)} expected reports
+        outside the grid or without a location.
+      </div>
       <div className="columns">
         <section>
           <div className="label">First report after midnight</div>
@@ -516,6 +615,61 @@ function Board({ r, cells, cats, days, idx, live, go }) {
   );
 }
 const params = new URLSearchParams(location.search);
+const paths = {
+  pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  map: "M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17",
+  date: "M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4",
+  share: "M12 15V2 M7 7l5-5 5 5 M4 12v9h16v-9",
+  stats: "M4 20v-7 M11 20V4 M18 20V9",
+  light:
+    "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2 M12 21v2 M1 12h2 M21 12h2 M4 4l1.5 1.5 M18.5 18.5L20 20 M20 4l-1.5 1.5 M5.5 18.5 4 20",
+  dark: "M21 14A10 10 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z",
+  system: "M2 4h20v13H2z M12 17v4 M8 21h8",
+};
+function Icon({ name }: { name: keyof typeof paths }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth="2"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+function Theme() {
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem("theme");
+    return saved === "light" || saved === "dark" ? saved : "system";
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+  return (
+    <label className="theme">
+      <Icon name={theme as keyof typeof paths} />
+      <span>{title(theme)}</span>
+      <select
+        aria-label="Theme"
+        value={theme}
+        onChange={(e) => setTheme(e.target.value)}
+      >
+        {["system", "light", "dark"].map((t) => (
+          <option key={t} value={t}>
+            {title(t)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 function App() {
   const [live, mode] = useState(params.get("view") === "live"),
     [data, load] = useState<any>(),
@@ -572,18 +726,65 @@ function App() {
     feed?.sync &&
     (Date.now() / 1000 - feed.sync > 86400 ||
       Date.now() / 1000 - feed.water > 129600);
+  const shareRef = useRef<() => void>(null);
+  const note =
+    data &&
+    (live
+      ? feed.error
+        ? "Live feed unavailable"
+        : (stale ? "Stale feed · " : "") +
+          "Last sync " +
+          time(feed.sync) +
+          " · Latest report " +
+          time(feed.water) +
+          " · Twice-daily city batches. Results wait at least " +
+          (feed.allowHours || 72) +
+          " hours after the day ends."
+      : "Replay uses estimates because the original publication times are unknown.");
   return (
     <>
       <header>
         <div>
           <Logo />
           <div className="brand">Mostly Complainty</div>
-          <div className="station">
-            AUSTIN <em>311</em>
-            <small>FORECAST DESK</small>
-          </div>
+          <a href="#record">
+            <Icon name="stats" />
+            Track record
+          </a>
+          <Theme />
+          <button
+            className="share"
+            aria-label="Share forecast"
+            disabled={!call || call.date !== d}
+            onClick={() => shareRef.current?.()}
+          >
+            <Icon name="share" />
+            <span>Share forecast</span>
+          </button>
         </div>
       </header>
+      <div className="sky">
+        <div>
+          <div className="label">
+            Austin 311 · Transportation &amp; Public Works
+          </div>
+          <h1>Austin complaint forecast</h1>
+          <p>
+            {call && call.date === d ? (
+              <>
+                <b>
+                  {Math.round(call.maps[3].reduce((a, b) => a + b, 0))} reports
+                </b>{" "}
+                expected citywide on {fmt(d)}.
+              </>
+            ) : (
+              "See where Austin 311 requests are likely to come in."
+            )}
+            <br />
+            Pick a hexagon to see how likely a 311 report is there.
+          </p>
+        </div>
+      </div>
       <main>
         <nav>
           <div className="switch">
@@ -600,7 +801,36 @@ function App() {
               </button>
             ))}
           </div>
-          <a href="#record">Track record ↓</a>
+          {d && (
+            <div className="scrub">
+              <button
+                aria-label="Previous day"
+                disabled={n === 0}
+                onClick={() => setIdx(n - 1)}
+              >
+                ‹
+              </button>
+              <strong>
+                <Icon name="date" />
+                {fmt(d)}
+              </strong>
+              <button
+                aria-label="Next day"
+                disabled={n === last}
+                onClick={() => setIdx(n + 1)}
+              >
+                ›
+              </button>
+              <input
+                aria-label="Forecast date"
+                type="range"
+                min="0"
+                max={last}
+                value={n}
+                onChange={(e) => setIdx(+e.target.value)}
+              />
+            </div>
+          )}
         </nav>
         {err ? (
           <p>Couldn’t load this forecast. Refresh to retry.</p>
@@ -608,47 +838,8 @@ function App() {
           <p>Loading the station…</p>
         ) : (
           <>
-            <div className="note">
-              {live
-                ? feed.error
-                  ? "Live feed unavailable"
-                  : (stale ? "Stale feed · " : "") +
-                    "Last sync " +
-                    time(feed.sync) +
-                    " · Latest report " +
-                    time(feed.water) +
-                    " · Twice-daily city batches. Results wait at least " +
-                    (feed.allowHours || 72) +
-                    " hours after the day ends."
-                : "REPLAY  /  Approximate historical forecasts. Original publication times are unknown."}
-            </div>
             {d ? (
               <>
-                <div className="scrub">
-                  <button
-                    aria-label="Previous day"
-                    disabled={n === 0}
-                    onClick={() => setIdx(n - 1)}
-                  >
-                    ‹
-                  </button>
-                  <strong>{fmt(d)}</strong>
-                  <button
-                    aria-label="Next day"
-                    disabled={n === last}
-                    onClick={() => setIdx(n + 1)}
-                  >
-                    ›
-                  </button>
-                  <input
-                    aria-label="Forecast date"
-                    type="range"
-                    min="0"
-                    max={last}
-                    value={n}
-                    onChange={(e) => setIdx(+e.target.value)}
-                  />
-                </div>
                 {call && call.date === d && (
                   <Board
                     key={d}
@@ -659,13 +850,15 @@ function App() {
                       days,
                       idx: n,
                       live,
-                      go: setIdx,
+                      note,
+                      shareRef,
                     }}
                   />
                 )}
               </>
             ) : (
               <section>
+                <p>{note}</p>
                 <h2>Awaiting the first recorded call</h2>
                 <p>
                   We aim for the {(feed.issueHour || 20) - 12} PM Central hour
