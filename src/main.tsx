@@ -348,6 +348,69 @@ function AreaTypes({ forecast, cell, cats }) {
   const predictions: [number, number | null][] = shares?.length
     ? shares
     : forecast.likely[cell].map((j) => [j, null]);
+  const total = forecast.counts?.[cell];
+  const actual: [number, number][] | undefined = forecast.actualTypes?.[cell];
+  if (actual && total != null) {
+    const counts = new Map(actual);
+    const predicted = new Map(predictions);
+    const types = Array.from(new Set([...predicted.keys(), ...counts.keys()]));
+    return (
+      <div className="area-types">
+        <div className="label">Report types</div>
+        {types.length > 0 && (
+          <table aria-label="Predicted and actual report types">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Predicted</th>
+                <th>Actual</th>
+              </tr>
+            </thead>
+            <tbody>
+              {types.map((j) => {
+                const share = predicted.get(j);
+                const n = counts.get(j) ?? 0;
+                return (
+                  <tr key={j}>
+                    <th scope="row">{cats[j]}</th>
+                    <td>
+                      {share != null ? (
+                        <em>{pct(share)}</em>
+                      ) : predicted.has(j) ? (
+                        "#" + (predictions.findIndex(([id]) => id === j) + 1)
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td>
+                      {total ? (
+                        <>
+                          {pct(n / total)} <span>({n})</span>
+                        </>
+                      ) : (
+                        "0"
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+        <small>
+          {total ? "Actual share (reports)." : "No reports here that day."}{" "}
+          {!predictions.length
+            ? "No local prediction."
+            : !shares?.length
+              ? "Limited history · ranks only."
+              : ""}
+          {actual.some(([j]) => !predicted.has(j)) && predictions.length > 0
+            ? " — Outside the top picks."
+            : ""}
+        </small>
+      </div>
+    );
+  }
   return (
     <div className="area-types">
       <div className="label">Predicted report types</div>

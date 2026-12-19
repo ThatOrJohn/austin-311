@@ -134,6 +134,7 @@ with sync_playwright() as p:
         response = route.fetch()
         row = response.json()
         row["typeShares"] = [[[5, 0.52], [3, 0.21], [13, 0.12]]] * len(row["maps"][3])
+        row["actualTypes"] = [[[1, 1]] if count else [] for _ in row["maps"][3]]
         if count is None:
             row.pop("counts", None)
         else:
@@ -147,7 +148,11 @@ with sync_playwright() as p:
         mobile.touchscreen.tap(165, 400)
         preview.wait_for(timeout=5000)
         assert preview.locator(".area-types em").all_text_contents() == ["52%", "21%", "12%"]
-        assert mobile.locator("aside .area-types li span").first.inner_text() == "Potholes"
+        assert "Potholes" in mobile.locator("aside .area-types").inner_text()
+        if count == 1:
+            assert preview.locator("tbody tr").last.locator("td").all_text_contents() == ["—", "100% (1)"]
+        elif count == 0:
+            assert "No reports here" in preview.inner_text()
         box = preview.bounding_box()
         assert box["y"] >= 0 and box["y"] + box["height"] <= 568
         if count is None:

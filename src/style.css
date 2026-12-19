@@ -425,6 +425,26 @@ aside h2 {
   margin-top: 16px;
   --accent: #ffc674;
 }
+.area-types table {
+  margin: 5px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.area-types th,
+.area-types td {
+  padding: 5px 2px;
+  border-color: #ffffff29;
+}
+.area-types thead,
+.area-types td span {
+  font-weight: 400;
+  color: #d0ded4;
+  font-size: 12px;
+}
+.area-types td {
+  white-space: nowrap;
+  font-weight: 700;
+}
 .area-types ol {
   list-style: none;
   padding: 0;
@@ -449,7 +469,9 @@ aside h2 {
   border-radius: 50%;
   text-align: center;
   flex: 0 0 21px;
-  font: 700 14px/21px "Barlow Condensed", sans-serif;
+  font:
+    700 14px/21px "Barlow Condensed",
+    sans-serif;
 }
 .area-types em {
   margin-left: auto;
@@ -816,6 +838,23 @@ td:first-child {
   }
   .forecast-preview [role="status"] {
     padding: 9px 0 9px 12px;
+    flex: 1;
+    min-width: 0;
+  }
+  .forecast-preview .area-types table {
+    font-size: 12px;
+  }
+  .forecast-preview .area-types th,
+  .forecast-preview .area-types td {
+    padding: 3px 1px;
+  }
+  .forecast-preview .area-types td:last-child {
+    padding-left: 8px;
+  }
+  .forecast-preview .area-types {
+    max-height: 155px;
+    overflow-y: auto;
+    touch-action: pan-y;
   }
   .forecast-preview strong {
     display: block;
