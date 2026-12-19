@@ -4,6 +4,11 @@
 
 Two daily bets on incoming Transportation and Public Works reports. Forecasts describe reporting activity. They cannot establish a violation, the state of infrastructure, a neighborhood's temperament or a repair. Map cells are H3 resolution 7. No addresses appear in public outputs.
 
+## Walkthroughs
+
+- [Architecture and data flow](docs/architecture.md) follows a request from the City feed through replay, live publication, settlement and the dashboard.
+- [Models and evaluation](docs/models.md) traces a forecast date, explains training and scoring, and includes a runnable example using the public archive.
+
 ## Run locally
 
 Use Python 3.12, Node 24 and npm. The aggregate archive in public/forecasts.json.gz contains daily calls, an index with grid boundaries and categories, and scores. The build expands it automatically. No export or credentials are needed to preview the replay.
@@ -20,6 +25,7 @@ For analysis, keep the original City CSV in data/ alongside no other CSV. The im
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt pytest playwright
 .venv/bin/python seed.py
+mkdir -p public/replay
 OPENBLAS_NUM_THREADS=1 .venv/bin/python replay.py
 .venv/bin/python -m pytest -q
 .venv/bin/python -m playwright install chromium
