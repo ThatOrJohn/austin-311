@@ -226,11 +226,7 @@ class History:
         self.coef = category_fit(self.x[use], self.y[use], len(cats))
         self.trained = day(end - 1)
 
-    def predict(self, i, issue, sync, snapshot):
-        x = self.mx[i]
-        z = logit(self.prob[i]) + x @ self.binary
-        p = sigmoid(self.cal[0] + (1 + self.cal[1]) * z)
-        m = self.base[i] * np.exp(x @ self.pois)
+    def area_types(self, i):
         hist = np.zeros((len(grid) + 1, len(cats)), int)
         mask = (self.d < i - 1) & (self.d >= i - 366)
         np.add.at(hist, (self.b[mask], self.a[mask]), 1)
@@ -238,6 +234,27 @@ class History:
         weekday = mask & ((i - self.d) % 7 == 0)
         weighted = hist.copy()
         np.add.at(weighted, (self.b[weekday], self.a[weekday]), 1)
+        return dict(
+            typeShares=[
+                [
+                    [int(j), round(float(row[j] / row.sum()), 4)]
+                    for j in np.argsort(-row, kind="stable")[:3] if row[j]
+                ] if raw.sum() >= 30 else []
+                for raw, row in zip(hist, weighted)
+            ],
+            likely=[
+                np.argsort(-r, kind="stable")[: min(2, np.count_nonzero(r))].tolist()
+                if r.sum()
+                else []
+                for r in hist
+            ],
+        )
+
+    def predict(self, i, issue, sync, snapshot):
+        x = self.mx[i]
+        z = logit(self.prob[i]) + x @ self.binary
+        p = sigmoid(self.cal[0] + (1 + self.cal[1]) * z)
+        m = self.base[i] * np.exp(x @ self.pois)
         return dict(
             date=day(i),
             issued=issue,
@@ -254,19 +271,7 @@ class History:
                 for v in (self.common[i], self.freq[i], soft(self.x[i] @ self.coef))
             ],
             maps=[v.round(6).tolist() for v in (self.prob[i], self.base[i], p, m)],
-            typeShares=[
-                [
-                    [int(j), round(float(row[j] / row.sum()), 4)]
-                    for j in np.argsort(-row, kind="stable")[:3] if row[j]
-                ] if raw.sum() >= 30 else []
-                for raw, row in zip(hist, weighted)
-            ],
-            likely=[
-                np.argsort(-r, kind="stable")[: min(2, np.count_nonzero(r))].tolist()
-                if r.sum()
-                else []
-                for r in hist
-            ],
+            **self.area_types(i),
         )
 
     def truth(self, i):
