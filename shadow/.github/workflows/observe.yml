@@ -1,0 +1,30 @@
+name: Austin 311 private comparison
+on:
+  workflow_dispatch:
+  schedule:
+    # After the summer, winter and retry slots, with one final pre-midnight check.
+    - cron: '52 1,2,3,4 * * *'
+    - cron: '27 15 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: private-comparison
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 observe.py
+      - name: Save private record
+        run: |
+          cat REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add REPORT.md scores.json
+          if [ -d calls ]; then git add calls; fi
+          git commit -m "Refresh paired Austin forecasts"
+          git push origin HEAD:main
