@@ -1,0 +1,30 @@
+{
+  "framework": "vite",
+  "functions": {
+    "api/live.py": {
+      "maxDuration": 300,
+      "includeFiles": "{api/_seed.gz,grid.json,crosswalk.json,station.py,pipeline.py,replay.py}"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/live?slot=morning",
+      "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/live?slot=summer",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/live?slot=winter",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/live?slot=retry",
+      "schedule": "0 3 * * *"
+    }
+  ],
+  "env": {
+    "ISSUE_HOUR_CT": "20"
+  }
+}

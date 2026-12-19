@@ -1,0 +1,13 @@
+.DS_Store
+data/
+.env*
+.venv/
+.vercel/
+node_modules/
+dist/
+public/replay/
+__pycache__/
+.pytest_cache/
+state/
+api/_seed.gz
+.vercel

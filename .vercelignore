@@ -1,0 +1,11 @@
+data
+.venv
+.env*
+state
+tests
+*.md
+__pycache__
+.pytest_cache
+dist
+public/replay
+api/_seed.gz

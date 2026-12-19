@@ -1,1 +1,80 @@
-# austin-311
+# Mostly Complainty
+
+[Austin 311 Forecast](https://mostly-complainty.vercel.app) · [Live calls](https://mostly-complainty.vercel.app/?view=live) · [Source](https://data.austintexas.gov/d/38mr-dwji)
+
+Two daily bets on incoming Transportation and Public Works reports. Forecasts describe reporting activity. They cannot establish a violation, the state of infrastructure, a neighborhood's temperament or a repair. Map cells are H3 resolution 7. No addresses appear in public outputs.
+
+## Run locally
+
+Use Python 3.12, Node 24 and npm. The aggregate archive in public/forecasts.json.gz contains daily calls, an index with grid boundaries and categories, and scores. The build expands it automatically. No export or credentials are needed to preview the replay.
+
+```sh
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+For analysis, keep the original City CSV in data/ alongside no other CSV. The import requires the December 19, 2026 snapshot. Do not regenerate the frozen grid from newer data. From the repo root on macOS or Linux, run
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt pytest playwright
+.venv/bin/python seed.py
+OPENBLAS_NUM_THREADS=1 .venv/bin/python replay.py
+.venv/bin/python -m pytest -q
+.venv/bin/python -m playwright install chromium
+.venv/bin/python tests/browser.py http://127.0.0.1:4173
+```
+
+Run the last line while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
+
+```sh
+.venv/bin/python pipeline.py run
+.venv/bin/python pipeline.py sync
+.venv/bin/python pipeline.py forecast
+.venv/bin/python pipeline.py settle
+.venv/bin/python pipeline.py evaluate
+.venv/bin/python pipeline.py retrain
+```
+
+Run combines sync, settlement, due forecasts and export. Forecast checks freshness and the local clock. Retrain fits and checks the current week's model in memory. Each scheduled prediction fits that week's specification with fresh inputs. No model pickle is needed. The seed has no known publication times.
+
+## Hosting and recovery
+
+The Vercel Hobby project mostly-complainty has a private Vercel Blob store and production CRON_SECRET. Vercel invokes /api/live with a slot query and bearer authorization. GET /api/live with no query returns only public aggregates. There are no GitHub Actions. The repository connection is for builds. The initial production deployment came from the local workspace. Keep public/forecasts.json.gz in Git. Keep data/, .env*, state/ and api/_seed.gz private. The seed is a minimal gzip projection of the CSV. The first authenticated run after a direct CLI deployment stores it as seed/20261219.gz for later Git builds.
+
+[Hobby scheduling](https://vercel.com/docs/cron-jobs/usage-and-pricing) permits one run per job per day within the scheduled UTC hour. Four entries in vercel.json wake the station at 10 UTC for morning coverage and 01, 02 and 03 UTC for summer, winter and retry windows. Only the first eligible run at or after 8 PM America/Chicago issues for the following midnight. An early invocation can sync without issuing. Allow two minutes before midnight for publication. To change the evening hour and corresponding UTC schedules together, run `.venv/bin/python schedule.py 19` for 7 PM, then redeploy. The default is 20. ALLOW_HOURS controls the settlement delay on new calls. Watch function, Blob and bandwidth usage against the free allowances.
+
+```sh
+npx vercel link --project mostly-complainty
+npx vercel deploy --prod
+npx vercel crons list
+npx vercel logs --environment production --since 1h
+npx vercel crons run '/api/live?slot=retry'
+curl -fsS https://mostly-complainty.vercel.app/api/live
+```
+
+Inspect production logs on failure. The private locks/ prefix reserves one attempt per UTC hour. Retry in the next hour. The public endpoint can lag writes by several minutes. Inspect sync and water (newest creation) before trusting results. If a target was missed, the next run records the gap and waits for the next eligible future window. Never fabricate an earlier issue time.
+
+Blob ledger.gz holds sync checkpoints, run summaries, row changes, calls and settlement versions. calls/YYYY-MM-DD.gz preserves original payloads separately and truth/ holds successive outcomes. public.gz is replaceable. Back up the private ledger before manual repair. If export fails, rerun after the lock interval. If the ledger is lost, restore a known-good backup and merge any later dated calls and truth versions from private storage before re-enabling cron. Do not reissue lost calls. To bootstrap a new project, create a private Blob store, connect BLOB_READ_WRITE_TOKEN and set a random CRON_SECRET in production, run seed.py and temporarily remove api/_seed.gz from .vercelignore for the first CLI deployment and authenticated run.
+
+## Data dictionary
+
+- Service Request Number is a string key. Every distinct ID counts once including duplicate-flagged reports. Created Date is Austin wall time stored as Unix UTC seconds. For the repeated fall hour choose the later fold. Reject nonexistent wall times. API row 22-00105470 matched March 29, 2022 at 3:48:47 PM in both sources.
+- Service Request Description retains its raw label. crosswalk.json is the v1 mapping for ATD, TPW, SBO, ZZ and other labels. Unseen labels enter Other and are logged in unknown. No outcome, closure, response, status, age or duplicate indicator enters a feature.
+- Location is POINT (longitude latitude) or GeoJSON coordinates. Apply an Austin bounding box, then the 314 cells observed through 2024. Missing, outlying and unseen cells enter a separate unmapped bucket. Of 383,528 distinct seed rows, 382,164 have locations, 381,162 enter the grid and 25,467 are marked duplicate. The partial December 19 day is excluded from scoring. Of 314 cells, 159 had fewer than 30 training reports.
+- The source describes batches around 2:36 AM and 1:36 PM Central. Socrata :updated_at is a revision marker, not the original availability time. Fetch a seven-day overlap by creation date and rotate through older two-week slices, ordered by creation and ID. Check page counts and max update before and after. A failure leaves checkpoints unchanged. Capture changed ID, creation, raw label, cell, first observation and source revision timestamp. No addresses or raw coordinate history are retained. Pure source deletions are not inferred. Observed lag includes polling delay. Revisit 72 hours after collecting enough arrivals.
+- In daily JSON, next contains full distributions for global frequencies, weekday frequencies and multinomial logistic regression, ordered by index.cats. The first report at or after midnight wins, ties by ID. No eventual location is given. maps contains weekday occurrence, weekday mean, calibrated occurrence and Poisson mean ordered by index.cells with unmapped last. counts uses that order. likely gives prior-year common categories for context. config holds Central issue hour, allowance hours and H3 resolution. issued, start, end, cutoff, sync and at use UTC seconds. The target is half-open. Settlement requires a creation at or beyond the end and a successful sync after the allowance. Late revisions append new truth while retaining prior versions.
+
+## Replay and model selection
+
+For day D, simulate next-day noon publication and use complete local days through D−2. Refresh features daily. Fit weekly with expanding history, initially October 2021 through 2024. Validate over 365 days in 2025, then compare on 352 complete 2026 days. Original availability and correction timing are unknown. Prior exploration touched 2026. Only future published calls are prospective.
+
+The category model uses calendar, lagged mix, volumes and recency. The only target hour is midnight. The map uses weekday estimates shrunk toward the city, 1/7/28-day activity, deviations and neighbors. Fit penalized Poisson and logistic adjustments to baseline offsets, calibrating occurrence on the latest 90 training days. Include zero cell-days. Busy means a usual weekday mean of at least one.
+
+| Year | Most common top 1 / top 3 | Logistic top 1 / top 3 | Weekday → learned Brier | Weekday → learned count MAE |
+|---|---|---|---|---|
+| 2025 | 27.4% / 49.0% | 27.4% / 48.2% | .07875 → .07744 | .4782 → .4752 |
+| 2026 | 26.7% / 49.4% | 26.7% / 50.9% | .08084 → .07869 | .4940 → .4879 |
+
+Display the global baseline for next request because top-one tied. Display the learned map because both errors fell in both windows. Weighted absolute calibration error in ten bands fell from .022 to .007 in 2026. For a promotion, document gains on the same dates, check busy and quiet slices and require no material calibration regression. Change VERSION and preserve old calls. There is no automatic promotion.
