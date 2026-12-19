@@ -127,8 +127,10 @@ def settle(state, rows, ts):
     for r in state.get("calls", []):
         if min(state["sync"] - r["config"][1] * 3600, state["water"]) < r["end"]:
             continue
-        if r.get("results") and not any(
-            t < r["end"] for t in state.get("affected", [])
+        if (
+            r.get("results")
+            and "actualTypes" in r["results"][-1]["truth"]
+            and not any(t < r["end"] for t in state.get("affected", []))
         ):
             continue
         events = sorted(
@@ -136,13 +138,18 @@ def settle(state, rows, ts):
         )
         if not events:
             continue
-        counts = [0] * (len(grid) + 1)
+        counts = np.zeros((len(grid) + 1, len(s.cats)), dtype=int)
         for t, i, a, c in events:
             if t >= r["end"]:
                 break
-            counts[grid.get(c, -1)] += 1
+            counts[grid.get(c, -1), s.cats.index(s.cross.get(a, "Other"))] += 1
         t, i, a, c = events[0]
-        truth = dict(actual=s.cats.index(s.cross.get(a, "Other")), at=t, counts=counts)
+        truth = dict(
+            actual=s.cats.index(s.cross.get(a, "Other")),
+            at=t,
+            counts=counts.sum(axis=1).tolist(),
+            actualTypes=ranked_type_counts(counts),
+        )
         results = r.setdefault("results", [])
         if not results or results[-1]["truth"] != truth:
             result = dict(time=ts, truth=truth)

@@ -105,17 +105,38 @@ def test_full_cycle_in_memory(monkeypatch):
     def run(command):
         return execute(state, command, lambda _: None, freeze)
 
-    run("forecast")
+    pending = run("forecast")["days"][0]
+    assert "actualTypes" not in pending
     run("forecast")
     assert len(frozen) == 1 and frozen[0]["start"] > frozen[0]["issued"]
     now = mid("2026-12-24")
     rows["02"] = [mid("2026-12-20") + 1, "raw", ""]
-    rows["03"] = [mid("2026-12-21") + 1, "raw", ""]
+    rows["03"] = [mid("2026-12-21"), "raw", s.grid[0]]
+    rows["04"] = [mid("2026-12-20") + 10, "TPW - Pothole Repair", s.grid[0]]
     state.update(water=now - 5, sync=now)
     result = run("settle")
     assert result["scores"][0]["n"] == 1
     assert result["days"][0]["maps"] == frozen[0]["maps"]
     assert "actual" not in frozen[0]
+    settled = result["days"][0]
+    assert settled["typeShares"] == frozen[0]["typeShares"]
+    assert settled["actualTypes"][0] == [[s.cats.index("Potholes"), 1]]
+    assert settled["actualTypes"][-1] == [[s.cats.index("Other"), 1]]
+    assert settled["actualTypes"][1] == []
+    assert sum(settled["counts"]) == 2
+    # Older settlements gain a new result without overwriting the original.
+    results = state["calls"][0]["results"]
+    del results[0]["truth"]["actualTypes"]
+    run("settle")
+    run("settle")
+    assert len(results) == 2 and "actualTypes" not in results[0]["truth"]
+    # A category-only correction must count even when totals are unchanged.
+    rows["04"][1] = "TPW - Parking Violation Enforcement"
+    state["affected"] = [rows["04"][0]]
+    revised = run("settle")["days"][0]
+    assert len(results) == 3
+    assert revised["counts"] == settled["counts"]
+    assert revised["actualTypes"][0] == [[s.cats.index("Parking enforcement"), 1]]
     assert "2026-12-21" in run("forecast")["missed"]
     now += 20 * 3600
     with pytest.raises(RuntimeError, match="stale feed"):

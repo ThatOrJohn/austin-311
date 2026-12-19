@@ -76,7 +76,7 @@ In [`src/main.tsx`](../src/main.tsx), `App` loads the replay index, replay score
 | `maps[layer][j]` | Weekday probability, weekday mean, calibrated probability and learned mean in that order. `MapPanel` uses layer 2 for chance and layer 3 minus layer 1 for change from usual. |
 | `index.cells[j]` | Latitude, longitude, boundary and H3 ID. The extra final map and count entry has no polygon. |
 | `likely[j]` | Up to two category indices from the prior 365 eligible days in that cell. The dashboard uses this historical ranking as its baseline forecast when shares are unavailable. |
-| `actualTypes[j]` | Replay outcomes only. Pairs of category index and observed report count for the selected Austin calendar day. Counts sum to `counts[j]`. An empty list means zero reports. |
+| `actualTypes[j]` | Replay and settled live calls. The next eligible settlement appends a new result for older calls missing this field. Pairs of category index and observed report count for the selected Austin calendar day. Counts sum to `counts[j]`. An empty list means zero reports. |
 | `typeShares[j]` | Optional ranked pairs of category index and projected share of reports in cell j. Up to three pairs, empty below 30 reports. Earlier calls omit this field. |
 | `actual`, `at`, `counts[j]` | Winning category index, first creation time and number of reports in cell j during the target day. |
 | `issued`, `cutoff`, `start`, `end`, `sync` | Unix seconds for issuance, exclusive feature cutoff, target boundaries and last sync. Replay has a simulated issue time and null sync. |

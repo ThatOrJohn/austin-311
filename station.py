@@ -116,6 +116,13 @@ def category_fit(x, y, k):
     return b
 
 
+def ranked_type_counts(counts):
+    return [
+        [[int(j), int(row[j])] for j in np.argsort(-row, kind="stable") if row[j]]
+        for row in counts
+    ]
+
+
 class History:
     def __init__(self, rows, end):
         setup()
@@ -278,10 +285,7 @@ class History:
         start, stop = self.d.searchsorted([i, i + 1])
         counts = np.zeros((len(grid) + 1, len(cats)), dtype=int)
         np.add.at(counts, (self.b[start:stop], self.a[start:stop]), 1)
-        return [
-            [[int(j), int(row[j])] for j in np.argsort(-row, kind="stable") if row[j]]
-            for row in counts
-        ]
+        return ranked_type_counts(counts)
 
     def truth(self, i):
         if self.y[i] < 0:

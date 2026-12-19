@@ -69,6 +69,33 @@ with sync_playwright() as p:
     page.get_by_text("Awaiting the first recorded call").wait_for()
     print("Stale and empty states passed")
 
+    settled, pending = [
+        page.request.get(sys.argv[1] + "/replay/" + d + ".json").json()
+        for d in ("2026-12-17", "2026-12-18")
+    ]
+    for key in ("actual", "at", "counts", "actualTypes"):
+        pending.pop(key)
+    cell = max(range(len(settled["counts"]) - 1), key=settled["counts"].__getitem__)
+    index = page.request.get(sys.argv[1] + "/replay/index.json").json()
+    page.route("**/api/live", lambda route: route.fulfill(json={
+        "sync": pending["issued"], "water": pending["cutoff"],
+        "days": [settled, pending], "scores": [],
+    }))
+    page.goto(sys.argv[1] + "/?view=live&cell=" + index["cells"][cell][3])
+    panel = page.locator("aside .area-types")
+    panel.wait_for()
+    assert "predicted report types" in panel.inner_text().lower()
+    page.get_by_label("Previous day").click()
+    panel.locator("table").wait_for()
+    assert panel.locator("thead th").all_text_contents() == ["Category", "Predicted", "Actual"]
+    for category, count in settled["actualTypes"][cell]:
+        row = panel.get_by_role("rowheader", name=index["cats"][category], exact=True)
+        assert f"({count})" in row.locator("..").inner_text()
+    page.get_by_label("Next day").click()
+    panel.locator("ol").wait_for()
+    assert not panel.locator("table").count()
+    print("Live pending and settled comparisons passed")
+
     mobile = b.new_page(
         viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True
     )
