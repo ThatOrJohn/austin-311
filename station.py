@@ -234,6 +234,10 @@ class History:
         hist = np.zeros((len(grid) + 1, len(cats)), int)
         mask = (self.d < i - 1) & (self.d >= i - 366)
         np.add.at(hist, (self.b[mask], self.a[mask]), 1)
+        # Give matching weekdays a second vote within the same eligible year.
+        weekday = mask & ((i - self.d) % 7 == 0)
+        weighted = hist.copy()
+        np.add.at(weighted, (self.b[weekday], self.a[weekday]), 1)
         return dict(
             date=day(i),
             issued=issue,
@@ -250,6 +254,13 @@ class History:
                 for v in (self.common[i], self.freq[i], soft(self.x[i] @ self.coef))
             ],
             maps=[v.round(6).tolist() for v in (self.prob[i], self.base[i], p, m)],
+            typeShares=[
+                [
+                    [int(j), round(float(row[j] / row.sum()), 4)]
+                    for j in np.argsort(-row, kind="stable")[:3] if row[j]
+                ] if raw.sum() >= 30 else []
+                for raw, row in zip(hist, weighted)
+            ],
             likely=[
                 np.argsort(-r, kind="stable")[: min(2, np.count_nonzero(r))].tolist()
                 if r.sum()

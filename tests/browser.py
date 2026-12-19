@@ -37,7 +37,18 @@ with sync_playwright() as p:
         page.get_by_label("Your guess").select_option(label="Potholes")
         page.get_by_text("Lock in & reveal").click()
         page.wait_for_selector(".bet")
-        page.get_by_text("Quiet area ↑").click()
+        assert page.locator(".bet").count() == 3
+        page.get_by_role("button", name="See all").click()
+        assert page.locator(".bet").count() == 16
+        page.get_by_role("button", name="Show top 3").click()
+        for label in ("Busier than usual", "Quieter than usual", "Busiest area"):
+            button = page.get_by_role("button", name=label)
+            button.click()
+            assert button.get_attribute("aria-current") == "location"
+            expected, usual = page.locator(".twins b").all_text_contents()[:2]
+            assert expected + " expected" in button.inner_text()
+            assert usual + " usual" in button.inner_text()
+        assert page.evaluate("document.body.scrollWidth<=innerWidth")
         page.get_by_label("Previous day").click()
         page.get_by_label("Your guess").wait_for()
         assert opacity.input_value() == "65"
@@ -97,8 +108,8 @@ with sync_playwright() as p:
     mobile.wait_for_function("localStorage.getItem('cell') !== null")
     preview = mobile.locator(".forecast-preview")
     preview.wait_for()
-    types = mobile.locator("aside .common + strong").inner_text()
-    assert types in preview.locator(".preview-types").inner_text()
+    types = mobile.locator("aside .area-types").inner_text()
+    assert types in preview.locator(".area-types").inner_text()
     assert preview.locator("b").inner_text() == mobile.locator(".big").inner_text()
     assert preview.locator("strong").inner_text() == mobile.locator("aside h2").inner_text()
     assert mobile.evaluate("scrollY") == 0
@@ -108,8 +119,8 @@ with sync_playwright() as p:
     mobile.screenshot(path="/tmp/austin-touch.png")
     mobile.touchscreen.tap(140, 420)
     assert preview.bounding_box()["y"] > 420
-    types = mobile.locator("aside .common + strong").inner_text()
-    assert types in preview.locator(".preview-types").inner_text()
+    types = mobile.locator("aside .area-types").inner_text()
+    assert types in preview.locator(".area-types").inner_text()
     assert preview.locator("b").inner_text() == mobile.locator(".big").inner_text()
     mobile.get_by_label("Close area forecast").tap()
     assert not preview.is_visible()
@@ -122,6 +133,7 @@ with sync_playwright() as p:
     def mock_counts(route):
         response = route.fetch()
         row = response.json()
+        row["typeShares"] = [[[5, 0.52], [3, 0.21], [13, 0.12]]] * len(row["maps"][3])
         if count is None:
             row.pop("counts", None)
         else:
@@ -134,6 +146,10 @@ with sync_playwright() as p:
         mobile.wait_for_selector(".selected-cell")
         mobile.touchscreen.tap(165, 400)
         preview.wait_for(timeout=5000)
+        assert preview.locator(".area-types em").all_text_contents() == ["52%", "21%", "12%"]
+        assert mobile.locator("aside .area-types li span").first.inner_text() == "Potholes"
+        box = preview.bounding_box()
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 568
         if count is None:
             assert actual.count() == 0
         else:

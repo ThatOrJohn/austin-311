@@ -46,6 +46,12 @@ For each of 314 cells and one unmapped bucket, the model asks two separate quest
 - **Occurrence** estimates the probability of at least one report. A 70% chance means roughly seven positive days among ten comparable predictions.
 - **Count** estimates the average number of reports, including zero days. A mean of 2.5 is possible even though every observation is an integer.
 
+### Predicted report types in a selected cell
+
+The dashboard uses the prior 365 eligible days through D−2 to predict the local mix of reports. With at least 30 reports, each report gets one vote and reports on the target weekday get one extra vote. Divide each category’s votes by all votes in the cell and display the top three. These shares can sum to less than 100% because other categories are omitted. They estimate the type of a report given that one arrives. They do not measure the chance of at least one report of each type.
+
+Older calls and sparse cells use a simpler forecast that carries forward the top two local categories from the same window, without percentages. Cells with no history show no prediction. The weekday weighting and minimum sample size are heuristics. The citywide first-report scores do not evaluate these local rankings.
+
 ### Start with the usual weekday
 
 For one weekday, let `n` be the number of previous matching days. For each cell, `total` is either the sum of its daily counts or the number of days with a report. Compute each baseline separately.

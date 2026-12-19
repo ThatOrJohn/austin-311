@@ -44,8 +44,7 @@ nav,
 .maptools h2,
 .label,
 .prob,
-.twins,
-.jump {
+.twins {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -422,10 +421,45 @@ aside h2 {
   color: var(--ink);
   margin-bottom: 4px;
 }
-.common {
-  color: var(--muted);
-  font-size: 13px;
-  margin: 18px 0 4px;
+.area-types {
+  margin-top: 16px;
+  --accent: #ffc674;
+}
+.area-types ol {
+  list-style: none;
+  padding: 0;
+  margin: 7px 0;
+  counter-reset: category;
+}
+.area-types li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  counter-increment: category;
+}
+.area-types li + li {
+  margin-top: 5px;
+}
+.area-types li::before {
+  content: counter(category);
+  color: var(--accent);
+  background: #ffc6741a;
+  border-radius: 50%;
+  text-align: center;
+  flex: 0 0 21px;
+  font: 700 14px/21px "Barlow Condensed", sans-serif;
+}
+.area-types em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--accent);
+}
+.area-types small {
+  display: block;
+  color: #d0ded4;
+  font-size: 12px;
 }
 aside p {
   font-size: 13px;
@@ -434,11 +468,44 @@ aside p {
 .jump {
   margin-top: auto;
 }
+.jump .label {
+  margin-bottom: 8px;
+}
 .jump button {
-  flex: 1;
-  padding: 10px 4px;
-  color: var(--accent);
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 8px;
   font-size: 13px;
+  line-height: 1.3;
+}
+.jump button + button {
+  margin-top: 5px;
+}
+.jump button[aria-current] {
+  border-color: var(--accent);
+  background: #ffc67414;
+}
+.jump button[aria-current] svg,
+.jump svg:first-child {
+  color: var(--accent);
+}
+.jump svg:last-child {
+  width: 13px;
+}
+.jump span:last-of-type {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.jump small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .note {
   font-size: 13px;
@@ -462,19 +529,30 @@ select {
   margin: 0 8px 8px 0;
 }
 .bet {
-  position: relative;
-  padding: 12px 0;
-  border-bottom: 2px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin: 14px 0;
 }
-.bet b {
-  float: right;
+.bet small {
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 8px;
+}
+.bet div {
+  grid-column: 1 / -1;
+  background: var(--soft);
+  border-radius: 4px;
+  overflow: hidden;
 }
 .bet i {
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  height: 4px;
+  display: block;
+  height: 7px;
   background: var(--forest);
+  border-radius: inherit;
+}
+.bet:first-child i {
+  background: var(--accent);
 }
 table {
   font-size: 14px;
@@ -748,18 +826,17 @@ td:first-child {
     color: #ffc674;
     font-size: 16px;
   }
-  .preview-types {
+  .forecast-preview .area-types {
     border-top: 1px solid #ffffff40;
     margin-top: 5px;
     padding-top: 5px;
-    line-height: 17px;
-    text-wrap: balance;
+    line-height: 16px;
   }
-  .preview-types span {
-    display: block;
-    color: #ffc674;
-    font-weight: 700;
-    font-size: 12px;
+  .forecast-preview .area-types li {
+    font-size: 13px;
+  }
+  .forecast-preview .area-types li + li {
+    margin-top: 2px;
   }
   .forecast-preview button {
     background: transparent;

@@ -343,6 +343,63 @@ function Score({ score }) {
     </section>
   );
 }
+function AreaTypes({ forecast, cell, cats }) {
+  const shares = forecast.typeShares?.[cell];
+  const predictions: [number, number | null][] = shares?.length
+    ? shares
+    : forecast.likely[cell].map((j) => [j, null]);
+  return (
+    <div className="area-types">
+      <div className="label">Predicted report types</div>
+      {predictions.length ? (
+        <>
+          <ol>
+            {predictions.map(([j, share]) => (
+              <li key={j}>
+                <span>{cats[j]}</span>
+                {share != null && <em>{pct(share)}</em>}
+              </li>
+            ))}
+          </ol>
+          <small>
+            {shares?.length
+              ? "Estimated share of local reports · Past year, weighted by weekday"
+              : "Ranked by local frequency over the past year."}
+          </small>
+        </>
+      ) : (
+        <small>Too little local history to predict report types.</small>
+      )}
+    </div>
+  );
+}
+
+function CategoryOdds({ cats, probabilities, guess, actual }) {
+  const [expanded, setExpanded] = useState(false);
+  const order = rank(probabilities);
+  return (
+    <div className="odds">
+      {order.slice(0, expanded ? order.length : 3).map((j) => (
+        <div className="bet" key={j}>
+          <span>
+            {cats[j]}
+            {guess === cats[j] && <small>Your pick</small>}
+            {actual === j && <small>Actual</small>}
+          </span>
+          <b>{pct(probabilities[j])}</b>
+          <div aria-hidden="true">
+            <i
+              style={{ width: bar(probabilities[j] / probabilities[order[0]]) }}
+            />
+          </div>
+        </div>
+      ))}
+      <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? "Show top 3" : `See all ${order.length} categories`}
+      </button>
+    </div>
+  );
+}
 function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
   const [opacity, setOpacity] = useState(() => {
     const saved = Number(localStorage.getItem("hexOpacity") ?? 42);
@@ -364,9 +421,30 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
     chance = r.maps[2];
   const busy = rank(mean.slice(0, -1))[0],
     i = sel < 0 ? busy : sel;
-  const spike = rank(
-    mean.slice(0, -1).map((v, j) => (usual[j] < 1 ? v - usual[j] : -Infinity)),
-  )[0];
+  const change = mean.slice(0, -1).map((v, j) => v - usual[j]);
+  const ordered = rank(change);
+  const spike = ordered.find((j) => usual[j] < 1 && change[j] > 0);
+  const dip = ordered.at(-1);
+  const highlights = [
+    {
+      cell: busy,
+      icon: "stats",
+      label: "Busiest area",
+      detail: "Highest forecast count",
+    },
+    {
+      cell: spike,
+      icon: "rise",
+      label: "Busier than usual",
+      detail: "Usually under 1 report",
+    },
+    {
+      cell: dip != null && change[dip] < 0 ? dip : undefined,
+      icon: "fall",
+      label: "Quieter than usual",
+      detail: "Biggest expected drop",
+    },
+  ] as const;
   const [lat, lon] = cells[i];
   const compass =
     Math.abs(lat - 30.267) < 0.025 && Math.abs(lon + 97.743) < 0.026
@@ -375,8 +453,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
           (lon < -97.77 ? "west" : lon > -97.72 ? "east" : "") || "central") +
         " Austin";
   const actualCount = r.counts?.[i];
-  const commonTypes =
-    r.likely[i].map((j) => cats[j]).join(" · ") || "Limited history";
+  const areaTypes = <AreaTypes forecast={r} cell={i} cats={cats} />;
   const p = r.next[0],
     prev = days
       .slice(0, idx)
@@ -568,10 +645,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
                       {actualCount === 1 ? "report" : "reports"}
                     </div>
                   )}
-                  <div className="preview-types">
-                    <span>Most common here</span>
-                    {commonTypes}
-                  </div>
+                  {areaTypes}
                 </div>
                 <button
                   aria-label="Close area forecast"
@@ -627,12 +701,34 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
               </div>
             )}
           </div>
-          <div className="common">Most common here</div>
-          <strong>{commonTypes}</strong>
+          {areaTypes}
           <p>{recent}</p>
-          <div className="jump">
-            <button onClick={() => choose(busy)}>Busiest area</button>
-            <button onClick={() => choose(spike)}>Quiet area ↑</button>
+          <div className="jump" role="group" aria-label="Forecast highlights">
+            <div className="label">Explore the forecast</div>
+            {highlights.map(({ cell, icon, label, detail }) =>
+              cell == null ? null : (
+                <button
+                  key={icon}
+                  aria-current={i === cell ? "location" : undefined}
+                  onClick={() => {
+                    choose(cell);
+                    if (window.matchMedia("(max-width: 850px)").matches)
+                      viewport.current?.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  <Icon name={icon} />
+                  <span>
+                    {label}
+                    <small>{detail}</small>
+                  </span>
+                  <span>
+                    {mean[cell].toFixed(1)} expected
+                    <small>{usual[cell].toFixed(1)} usual</small>
+                  </span>
+                  <Icon name={i === cell ? "check" : "chevron"} />
+                </button>
+              ),
+            )}
           </div>
         </aside>
       </article>
@@ -642,11 +738,13 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
       </div>
       <div className="columns">
         <section>
-          <div className="label">First report after midnight</div>
+          <div className="label">Citywide · First report after midnight</div>
           <h2>What’s next?</h2>
           {!show ? (
             <>
-              <p>Make your call before you see ours.</p>
+              <p>
+                Which category will come in first? Pick one or reveal the odds.
+              </p>
               <select
                 aria-label="Your guess"
                 value={guess}
@@ -664,14 +762,12 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
           ) : (
             <>
               {guess && <p>Your pick · {guess}</p>}
-              {rank(p)
-                .slice(0, 3)
-                .map((j) => (
-                  <div className="bet" key={j}>
-                    {cats[j]} <b>{pct(p[j])}</b>
-                    <i style={{ width: bar(p[j]) }} />
-                  </div>
-                ))}
+              <CategoryOdds
+                cats={cats}
+                probabilities={p}
+                guess={guess}
+                actual={r.actual}
+              />
               <p>
                 <b>
                   {r.actual != null
@@ -722,6 +818,10 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
 }
 const params = new URLSearchParams(location.search);
 const paths = {
+  rise: "M2 18l7-8 5 4 8-9 M15 5h7v7",
+  fall: "M2 6l7 8 5-4 8 9 M15 19h7v-7",
+  check: "M3 12l6 6L21 5",
+  chevron: "M9 6l6 6-6 6",
   pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
   map: "M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17",
   date: "M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4",

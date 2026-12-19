@@ -120,3 +120,26 @@ def test_full_cycle_in_memory(monkeypatch):
     now += 20 * 3600
     with pytest.raises(RuntimeError, match="stale feed"):
         run("forecast")
+
+
+def test_local_type_shares_use_only_eligible_cell_history():
+    s.setup()
+    i = index("2025-01-01")
+    pothole = "TPW - Pothole Repair"
+    parking = "TPW - Parking Violation Enforcement"
+    rows = {}
+    for offset, label, count, cell in [
+        (7, pothole, 12, 0), (2, parking, 18, 0),
+        (1, parking, 50, 0), (367, parking, 50, 0), (7, parking, 3, 1),
+    ]:
+        for _ in range(count):
+            rows[str(len(rows))] = [mid(day(i - offset)), label, s.grid[cell]]
+    history = History(rows, day(i))
+    history.fit(i)
+    call = history.predict(i, 1, None, "test")
+    assert call["typeShares"][0] == [
+        [s.cats.index("Potholes"), 0.5714],
+        [s.cats.index("Parking enforcement"), 0.4286],
+    ]
+    assert call["typeShares"][1] == []
+    assert call["likely"][1] == [s.cats.index("Parking enforcement")]
