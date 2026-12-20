@@ -46,6 +46,20 @@ try {
     );
     assert.equal(html.match(/<polygon/g).length, data.cells.length + 2);
     assert.ok(html.includes(data.cats[last.actual]));
+    assert.equal(html.match(/aria-controls="stageInfo"/g).length, 5);
+    assert.equal(html.match(/class="mixPair"/g).length, 5);
+    assert.equal(
+      html.match(/class="calRow"/g).length,
+      data.scores.at(-1).maps[0].metrics[1][2].length,
+    );
+    const wins = data.cats.map(
+      (_, i) => data.days.filter((d) => d.actual === i).length,
+    );
+    assert.ok(
+      html.includes(
+        Math.max(...wins) + " of " + data.days.length + " simulation days",
+      ),
+    );
   }
   const settled = read(data.days[0].date);
   data.live = [settled];

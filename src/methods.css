@@ -9,7 +9,6 @@ main.methods {
 .labintro,
 .labrow,
 .lablinks,
-.mixrow,
 .keyline {
   display: flex;
   align-items: center;
@@ -168,17 +167,6 @@ main.methods {
   background: var(--soft);
   border-left: 3px solid var(--forest);
 }
-.mixrow {
-  border-bottom: 1px solid var(--line);
-  padding: 8px;
-}
-.methods ol {
-  padding-left: 24px;
-}
-.methods li::marker {
-  color: var(--accent);
-  font-weight: 800;
-}
 @media (prefers-reduced-motion: no-preference) {
   .labintro img {
     animation: drift 1s ease-out;
@@ -257,5 +245,226 @@ main.methods {
   .methods td,
   .methods th {
     padding: 7px 2px;
+  }
+}
+.flow311,
+.chart311 {
+  --orange: light-dark(#b54318, #ff996c);
+  --teal: light-dark(#006a69, #60d8c2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 22px;
+  margin: 0 0 28px;
+  font-variant-numeric: tabular-nums;
+}
+.flowSteps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px;
+  margin: 19px 0;
+}
+.flowSteps button {
+  --tone: var(--teal);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  position: relative;
+  padding: 12px 0;
+  background: color-mix(in srgb, var(--tone) 8%, var(--paper));
+  border: 1px solid transparent;
+  color: var(--ink);
+}
+.flowSteps button:nth-child(2) {
+  --tone: light-dark(#4063a0, #99bdfc);
+}
+.flowSteps button:nth-child(3) {
+  --tone: var(--orange);
+}
+.flowSteps button:nth-child(4) {
+  --tone: light-dark(#80599e, #dfb6fe);
+}
+.flowSteps button:nth-child(5) {
+  --tone: light-dark(#47712d, #b0da85);
+}
+.flowSteps button svg {
+  color: var(--tone);
+}
+.flowSteps button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--tone);
+  box-shadow: inset 0 -3px var(--tone);
+}
+.flowSteps button + button:before {
+  position: absolute;
+  content: "→";
+  font-size: 21px;
+  top: calc(50% - 14px);
+  left: -30px;
+  width: 28px;
+  color: var(--muted);
+}
+.flowSteps small,
+.chart311 small {
+  color: var(--muted);
+  font-weight: 500;
+}
+#stageInfo p {
+  margin: 5px 0 0;
+  max-width: none;
+}
+.methods .chart311 h3 {
+  margin-top: 0;
+}
+.chart311 .labrow {
+  font-size: 14px;
+}
+.pairLegend,
+.mixScale {
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  margin: 18px 0 10px;
+}
+.pairLegend b:before,
+.dotTrack i,
+.dotTrack b {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: var(--orange);
+  margin-right: 6px;
+}
+.pairLegend b + b:before,
+.dotTrack b {
+  border-radius: 50%;
+  background: var(--teal);
+}
+.calRow,
+.mixPair > div {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  grid-template-columns: 52px 1fr 52px 110px;
+  text-align: right;
+  padding: 5px 0;
+}
+.calRows {
+  margin-bottom: 12px;
+}
+.dotTrack {
+  position: relative;
+  height: 4px;
+  background: var(--soft);
+}
+.dotTrack i,
+.dotTrack b {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+}
+.dotTrack i {
+  height: 15px;
+  width: 15px;
+}
+.dotTrack b {
+  border: 1px solid var(--paper);
+  width: 10px;
+  height: 10px;
+}
+.mixPair {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 14px;
+}
+.mixPair > div {
+  grid-template-columns: 1fr 52px 95px;
+  padding: 2px 0;
+}
+.mixScale {
+  justify-content: space-between;
+  margin: 0 171px 4px 0;
+  color: var(--muted);
+}
+.mixPair > div > div {
+  background: var(--soft);
+}
+.mixPair i {
+  display: block;
+  height: 9px;
+  background: var(--orange);
+  transform-origin: left;
+}
+.mixPair > div + div i {
+  background: var(--teal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stageInfo > div,
+  .calRows {
+    animation: reveal 0.3s ease-out;
+  }
+  .mixPair i {
+    animation: grow 0.55s ease-out;
+  }
+  .flowSteps button + button:before {
+    animation: flow311 0.55s ease-out both;
+  }
+  .flowSteps button:nth-child(3):before {
+    animation-delay: 0.15s;
+  }
+  .flowSteps button:nth-child(4):before {
+    animation-delay: 0.3s;
+  }
+  .flowSteps button:nth-child(5):before {
+    animation-delay: 0.45s;
+  }
+  @keyframes flow311 {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+}
+@media (max-width: 650px) {
+  .flow311,
+  .chart311 {
+    padding: 12px;
+  }
+  .flowSteps {
+    gap: 4px;
+  }
+  .flowSteps button {
+    font-size: 12px;
+  }
+  .flowSteps small,
+  .flowSteps button + button:before {
+    display: none;
+  }
+  .flowSteps svg {
+    width: 24px;
+  }
+  .chart311 .labrow strong {
+    display: block;
+    margin-top: 10px;
+  }
+  .calRow,
+  .mixPair > div {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .calRow {
+    grid-template-columns: 40px 1fr 40px 78px;
+  }
+  .mixPair > div {
+    grid-template-columns: 1fr 42px 66px;
+  }
+  .mixScale {
+    margin-right: 120px;
+  }
+  .pairLegend {
+    gap: 10px;
+    font-size: 12px;
   }
 }

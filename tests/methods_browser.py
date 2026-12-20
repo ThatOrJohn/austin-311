@@ -20,6 +20,12 @@ with sync_playwright() as pw:
         expect(page.locator(".hexlab th").first).to_have_text("Cell 2")
         page.get_by_label("Scoring period").select_option("2025")
         expect(page.locator("#results")).to_contain_text("0.07875")
+        page.locator(".flowSteps button").last.click()
+        expect(page.locator("#stageInfo")).to_contain_text("Corrections")
+        page.get_by_label("Calibration model").select_option("0")
+        page.get_by_label("Order categories by").select_option("first")
+        page.locator(".chart311 button").click()
+        expect(page.locator(".mixPair")).to_have_count(16)
         page.locator(".methods summary").first.click()
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
         assert not errors, errors

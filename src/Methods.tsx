@@ -115,6 +115,213 @@ function Grid({ cells, r, color }) {
   );
 }
 
+function Pipeline({ feed, cats, cells, time }) {
+  const [step, select] = useState(0);
+  const hour = feed?.issueHour;
+  const stages = [
+    [
+      "Collect",
+      "311 feed",
+      "M4 5h24v22H4z M4 12h24M4 19h24M9 8h2M9 15h2M9 23h2",
+      "Vercel Cron runs a Python job that reads Austin’s public API in batches. It checks recent requests again and rotates through older dates for corrections. Each distinct ID counts once, even when the city flags a duplicate.",
+      feed?.sync
+        ? "Last sync " +
+          time(feed.sync) +
+          (feed.run?.new != null ? " · " + feed.run.new + " new records" : "")
+        : "Live sync time unavailable",
+    ],
+    [
+      "Group",
+      "H3 grid",
+      "M16 2l12 7v14l-12 7-12-7V9z M4 9l12 7 12-7M16 16v14",
+      "We read creation times in Austin time, group service descriptions into categories and assign locations to hexagons. Reports without a usable grid location still count toward the citywide race. We exclude closure status and response times.",
+      cats.length + " categories · " + cells.length + " cells + unmapped",
+    ],
+    [
+      "Fit",
+      "Python",
+      "M4 4v24h24M8 23l6-9 6 3 8-12M8 16h1M19 10h1M24 20h1",
+      "The station rebuilds the weekly fit from eligible history. Daily features use completed days through two days before the target. One model ranks the first report types. Separate models estimate the odds and count in each cell.",
+      "Model " +
+        spec.version +
+        " · " +
+        spec.calibrationDays +
+        " days reserved for map calibration",
+    ],
+    [
+      "Publish",
+      "Vercel Blob",
+      "M5 18v10h22V18M16 22V3M8 11l8-8 8 8",
+      "The station freezes the call in a private ledger before midnight. The dashboard reads a public snapshot of aggregate forecasts. Opening this page never triggers training.",
+      hour == null
+        ? "Before midnight in Austin"
+        : "Issue window opens at " +
+          String(hour).padStart(2, "0") +
+          ":00 Austin time",
+    ],
+    [
+      "Score",
+      "Outcomes",
+      "M4 5h24v22H4z M9 16l5 5 10-11",
+      "After the forecast day ends, we allow time for late reports. A successful sync must include a report beyond the window. Corrections add a new outcome while the original forecast stays frozen.",
+      feed?.allowHours != null
+        ? "Minimum wait · " + feed.allowHours + " hours after day-end"
+        : "Waiting period set by the live station",
+    ],
+  ];
+  return (
+    <div className="flow311" id="pipeline">
+      <div className="label">Live pipeline · Explore each stage</div>
+      <div className="flowSteps" role="group" aria-label="Live pipeline">
+        {stages.map(([title, source, path], i) => (
+          <button
+            key={title}
+            aria-pressed={step === i}
+            aria-controls="stageInfo"
+            onClick={() => select(i)}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 32 32"
+              width="32"
+              height="32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={path} />
+            </svg>
+            {title}
+            <small>{source}</small>
+          </button>
+        ))}
+      </div>
+      <div id="stageInfo" aria-live="polite">
+        <div key={step}>
+          <strong>{stages[step][4]}</strong>
+          <p>{stages[step][3]}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Calibration({ score }) {
+  const [model, setModel] = useState(1);
+  const bins = score.maps[0].metrics[model][2];
+  if (!bins.length) return null;
+  const gap =
+    sum(bins.map(([p, q, n]) => Math.abs(p - q) * n)) /
+    sum(bins.map((b) => b[2]));
+  return (
+    <div className="chart311">
+      <h3>Can you trust a 70% forecast?</h3>
+      <p>
+        Each row groups similar odds of at least one report in a cell. The
+        closer the two markers, the better the odds matched reality.
+      </p>
+      <div className="labrow">
+        <select
+          aria-label="Calibration model"
+          value={model}
+          onChange={(e) => setModel(Number(e.target.value))}
+        >
+          <option value="1">Learned map</option>
+          <option value="0">Weekday baseline</option>
+        </select>
+        <strong>{(gap * 100).toFixed(2)} points · weighted average gap</strong>
+      </div>
+      <div className="pairLegend">
+        <b>Forecast</b>
+        <b>Actual rate</b>
+      </div>
+      <div key={model} className="calRows">
+        {bins.map(([p, q, n], i) => (
+          <div className="calRow" key={i}>
+            <span>{percent(p)}</span>
+            <div className="dotTrack" aria-hidden="true">
+              <i style={{ left: percent(p) }} />
+              <b style={{ left: percent(q) }} />
+            </div>
+            <span>{percent(q)}</span>
+            <small>{n.toLocaleString("en-US")} cell-days</small>
+          </div>
+        ))}
+      </div>
+      <small>
+        Scale runs from 0% to 100%. Each ten-point band contributes to the
+        average absolute gap in proportion to its number of cell-days.
+      </small>
+    </div>
+  );
+}
+
+function ReportMix({ totals, cats, days, rank }) {
+  const [all, expand] = useState(false);
+  const [order, sort] = useState("reports");
+  const first = cats.map(() => 0);
+  for (const d of days) first[d.actual]++;
+  const counts = [totals, first],
+    sizes = [sum(totals), days.length];
+  const busiest = rank(totals)[0],
+    earliest = rank(first)[0];
+  const ceiling =
+    Math.ceil(
+      10 *
+        Math.max(...counts.flatMap((row, j) => row.map((n) => n / sizes[j]))),
+    ) / 10;
+  return (
+    <div className="chart311">
+      <h3>Who gets there first?</h3>
+      <p>
+        <strong>{cats[busiest]}</strong> led overall with{" "}
+        {percent(totals[busiest] / sizes[0])} of reports.{" "}
+        <strong>{cats[earliest]}</strong> was the most frequent first arrival
+        after midnight, leading on {first[earliest]} of {days.length} simulation
+        days ({percent(first[earliest] / days.length)}).
+      </p>
+      <select
+        aria-label="Order categories by"
+        value={order}
+        onChange={(e) => sort(e.target.value)}
+      >
+        <option value="reports">Most reports</option>
+        <option value="first">Most first arrivals</option>
+      </select>
+      <div className="pairLegend">
+        <b>All reports</b>
+        <b>First after midnight</b>
+      </div>
+      <div className="mixScale">
+        0% <span>{Math.round(ceiling * 100)}%</span>
+      </div>
+      {rank(order === "reports" ? totals : first)
+        .slice(0, all ? cats.length : 5)
+        .map((i) => (
+          <div className="mixPair" key={i}>
+            <strong>{cats[i]}</strong>
+            {counts.map((row, j) => (
+              <div key={j}>
+                <div>
+                  <i style={{ width: percent(row[i] / sizes[j] / ceiling) }} />
+                </div>
+                <span>{percent(row[i] / sizes[j])}</span>
+                <small>
+                  {row[i].toLocaleString("en-US")} {j ? "first" : "total"}
+                </small>
+              </div>
+            ))}
+          </div>
+        ))}
+      <button aria-expanded={all} onClick={() => expand(!all)}>
+        {all ? "Show top five" : "Show all " + cats.length + " categories"}
+      </button>
+    </div>
+  );
+}
+
 function Results({ scores }) {
   const [period, set] = useState(scores.at(-1).period);
   const s = scores.find((x) => x.period === period);
@@ -188,6 +395,7 @@ function Results({ scores }) {
         squared distance from the outcome (1 or 0). Mean absolute error averages
         the size of count misses. Both favor smaller values.
       </p>
+      <Calibration key={period} score={s} />
       <strong>Why these two models?</strong>
       <p>
         In both 2025 and 2026 simulations, multinomial regression tied the
@@ -320,11 +528,12 @@ export function FieldNotes({
             <a href="#autopsy">Inspect a forecast ↓</a>
             <a href="#models">Model math</a>
             <a href="#results">Results</a>
-            <a href="#station">Pipeline</a>
+            <a href="#station">Source data</a>
           </div>
         </div>
         <img src="/cloud.svg" alt="" width="180" />
       </div>
+      <Pipeline feed={f} {...{ cats, cells, time }} />
       <section id="autopsy">
         <div className="label">01 / Prediction autopsy</div>
         <div className="labrow">
@@ -553,7 +762,7 @@ export function FieldNotes({
       </section>
       <section id="station">
         <div className="label">05 / Under the hood</div>
-        <h2>From city records to your screen</h2>
+        <h2>What’s in the archive?</h2>
         <p>
           Our{" "}
           <a href="https://data.austintexas.gov/d/38mr-dwji">Austin 311 feed</a>{" "}
@@ -567,59 +776,13 @@ export function FieldNotes({
           {days.at(-1).date}. {unmapped.toLocaleString("en-US")} fell outside
           the grid or lacked usable locations.
         </p>
-        <details>
-          <summary>Reports by category · simulation archive</summary>
-          {rank(totals).map((i) => (
-            <div className="mixrow" key={i}>
-              {cats[i]}
-              <b>{totals[i].toLocaleString("en-US")}</b>
-            </div>
-          ))}
-        </details>
-        <ol>
-          <li>
-            <b>Collect</b>
-            <p>
-              Vercel Cron wakes a Python function to read city batches, revisit
-              recent records and rotate through older dates for corrections. We
-              count each distinct ID once, including requests flagged as
-              duplicates.
-            </p>
-          </li>
-          <li>
-            <b>Normalize</b>
-            <p>
-              We interpret creation times in Austin, group raw labels into{" "}
-              {cats.length} categories and assign locations to cells. Closure
-              status and response times stay out of the model. The public
-              archive contains aggregates without street addresses.
-            </p>
-          </li>
-          <li>
-            <b>Publish</b>
-            <p>
-              A private Vercel Blob ledger preserves the issued call. The React
-              dashboard reads a public snapshot. Historical simulations ship
-              separately as compressed aggregates expanded at build time.
-            </p>
-          </li>
-          <li>
-            <b>Settle</b>
-            <p>
-              We wait at least {f?.allowHours ?? r?.config?.[1] ?? 72} hours
-              after the day ends and require a successful sync with reports
-              beyond the window. Later corrections append a new outcome while
-              preserving the original prediction.
-            </p>
-          </li>
-        </ol>
-        {f?.sync && (
-          <p>
-            Last sync {time(f.sync)} · Latest report {time(f.water)}
-            {f.run?.new != null &&
-              " · " + f.run.new + " new records in that run"}
-          </p>
-        )}
+        <ReportMix {...{ totals, cats, days, rank }} />
+        <p>
+          Historical simulations start with a fixed city export. The build
+          expands the compressed forecast archive into daily files. The{" "}
+          <a href="#pipeline">live pipeline</a> reads new batches separately and
+          publishes only aggregates without street addresses.
+        </p>
         <div className="lablinks">
           <a href={repo + "docs/architecture.md"}>Architecture →</a>
           <a href={repo + "docs/models.md"}>Model walkthrough →</a>
