@@ -131,7 +131,8 @@ with sync_playwright() as p:
     swipe([150, 230])
     assert mobile.evaluate("scrollY") == 0
     assert hex_top() < top - 50
-    mobile.touchscreen.tap(255, 500)
+    map_top = round(mobile.locator(".viewport").bounding_box()["y"])
+    mobile.touchscreen.tap(255, map_top + 140)
     mobile.wait_for_function("localStorage.getItem('cell') !== null")
     preview = mobile.locator(".forecast-preview")
     preview.wait_for()
@@ -144,15 +145,15 @@ with sync_playwright() as p:
     count = mobile.locator(".twins div:last-child b").inner_text()
     assert actual.inner_text().startswith(f"Actual: {count} report")
     mobile.screenshot(path="/tmp/austin-touch.png")
-    mobile.touchscreen.tap(140, 420)
-    assert preview.bounding_box()["y"] > 420
+    mobile.touchscreen.tap(140, map_top + 60)
+    assert preview.bounding_box()["y"] > map_top + 60
     types = mobile.locator("aside .area-types").inner_text()
     assert types in preview.locator(".area-types").inner_text()
     assert preview.locator("b").inner_text() == mobile.locator(".big").inner_text()
     mobile.get_by_label("Close area forecast").tap()
     assert not preview.is_visible()
     mobile.set_viewport_size({"width": 390, "height": 568})
-    mobile.touchscreen.tap(165, 400)
+    mobile.touchscreen.tap(165, map_top + 40)
     preview.wait_for()
     box = preview.bounding_box()
     assert box["y"] + box["height"] <= 568
@@ -172,7 +173,7 @@ with sync_playwright() as p:
     for count in (0, 1, None):
         mobile.reload(wait_until="domcontentloaded")
         mobile.wait_for_selector(".selected-cell")
-        mobile.touchscreen.tap(165, 400)
+        mobile.touchscreen.tap(165, map_top + 40)
         preview.wait_for(timeout=5000)
         assert preview.locator(".area-types em").all_text_contents() == ["52%", "21%", "12%"]
         assert "Potholes" in mobile.locator("aside .area-types").inner_text()

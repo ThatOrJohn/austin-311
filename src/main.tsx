@@ -1039,21 +1039,17 @@ function App() {
           <div className="label">
             Austin 311 · Transportation &amp; Public Works
           </div>
-          <h1>Austin complaint forecast</h1>
+          <h1>Austin’s 311 forecast</h1>
           <p>
-            {call && call.date === d ? (
-              <>
-                <b>
-                  {Math.round(call.maps[3].reduce((a, b) => a + b, 0))} reports
-                </b>{" "}
-                expected citywide on {fmt(d)}.
-              </>
-            ) : (
-              "See where Austin 311 requests are likely to come in."
-            )}
-            <br />
-            Pick a hexagon to see how likely a 311 report is there.
+            Each day we predict where 311 reports will come from and which
+            type will arrive first. We check both against city records.
           </p>
+          {call && call.date === d && (
+            <p>
+              <b>{Math.round(call.maps[3].reduce((a, b) => a + b, 0))} reports</b>{" "}
+              expected citywide on {fmt(d)}. <br />Pick a hexagon to see local odds.
+            </p>
+          )}
         </div>
       </div>
       <main>
