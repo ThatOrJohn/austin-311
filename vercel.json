@@ -3,11 +3,11 @@
   "functions": {
     "api/live.py": {
       "maxDuration": 300,
-      "includeFiles": "{api/_seed.gz,grid.json,crosswalk.json,station.py,pipeline.py,replay.py,challenger.py,weather.py,gfs-history.json}"
+      "includeFiles": "{api/_seed.gz,grid.json,crosswalk.json,station.py,model-spec.json,pipeline.py,replay.py,challenger.py,weather.py,gfs-history.json}"
     },
     "api/traffic.py": {
       "maxDuration": 300,
-      "includeFiles": "{station.py,snapshots.py,vercel.json}"
+      "includeFiles": "{station.py,model-spec.json,snapshots.py,vercel.json}"
     }
   },
   "crons": [

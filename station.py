@@ -59,7 +59,8 @@ def seed():
     return json.loads(gzip.decompress(data))
 
 
-VERSION = "v1"
+SPEC = read("model-spec.json")
+VERSION = SPEC["version"]
 ISSUE = int(os.getenv("ISSUE_HOUR_CT") or read("vercel.json")["env"]["ISSUE_HOUR_CT"])
 ALLOW = int(os.getenv("ALLOW_HOURS", "72"))
 
@@ -111,8 +112,10 @@ def glm(x, y, offset, binary):
 def category_fit(x, y, k):
     b = np.zeros((x.shape[1], k))
     target = np.eye(k)[y]
-    for _ in range(100):
-        b -= 0.45 * (x.T @ (soft(x @ b) - target) / len(y) + 0.012 * b)
+    for _ in range(SPEC["classifierSteps"]):
+        b -= SPEC["learningRate"] * (
+            x.T @ (soft(x @ b) - target) / len(y) + SPEC["l2"] * b
+        )
     return b
 
 
@@ -176,7 +179,7 @@ class History:
             for target, v in [(self.base, self.count), (self.prob, self.count > 0)]:
                 total = cum(v[ids])[:-1]
                 prior = (total.mean(1, keepdims=True) + 0.3) / (p + 1)
-                target[ids] = (total + 5 * prior) / (p + 5)
+                target[ids] = (total + SPEC["priorDays"] * prior) / (p + SPEC["priorDays"])
             # Midnight is the sole scheduled hour.
             labels = np.eye(k)[self.y[ids]] * (self.y[ids, None] >= 0)
             self.freq[ids] = cum(labels)[:-1] + 1
@@ -216,8 +219,8 @@ class History:
     def fit(self, i):
         # Refit once per week. Reserve the latest 90 observable days for calibration.
         end = i - 1
-        split = end - 90
-        rows = np.random.default_rng(311).choice(np.arange(180, split), 22000)
+        split = end - SPEC["calibrationDays"]
+        rows = np.random.default_rng(311).choice(np.arange(180, split), SPEC["sampleSize"])
         cols = np.random.default_rng(42).integers(len(grid) + 1, size=len(rows))
         sel = (rows, cols)
         x = self.mx[sel]

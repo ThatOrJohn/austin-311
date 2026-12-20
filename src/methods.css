@@ -1,0 +1,261 @@
+main.methods {
+  width: min(920px, 92%);
+  padding-bottom: 65px;
+}
+.methods section {
+  padding: 32px 0;
+  scroll-margin-top: 14px;
+}
+.labintro,
+.labrow,
+.lablinks,
+.mixrow,
+.keyline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.labintro {
+  padding: 52px 0 38px;
+}
+.labintro img {
+  margin-right: 5%;
+  width: 22%;
+}
+.methods h1 {
+  font-size: clamp(38px, 7vw, 78px);
+  margin: 12px 0;
+}
+.methods h2 {
+  font-size: clamp(29px, 4vw, 42px);
+}
+.methods h3 {
+  font: 700 23px var(--serif);
+  letter-spacing: -0.03em;
+  margin: 28px 0 10px;
+}
+.methods p {
+  font-size: 16px;
+  max-width: 76ch;
+  margin: 12px 0 18px;
+}
+.methods strong {
+  color: var(--ink);
+}
+.labintro p {
+  font-size: 19px;
+  max-width: 49ch;
+}
+.lablinks {
+  justify-content: flex-start;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+}
+.lablinks a {
+  text-underline-offset: 4px;
+}
+.timeline,
+.hexlab {
+  display: grid;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  gap: 20px;
+  padding: 22px;
+  margin: 16px 0;
+}
+.timeline {
+  grid-template-columns: repeat(4, 1fr);
+  color: var(--muted);
+  font-size: 14px;
+}
+.timeline strong {
+  display: block;
+  margin-top: 6px;
+}
+.timeline > div {
+  border-top: 2px solid var(--forest);
+  padding-top: 12px;
+  position: relative;
+}
+.timeline > div:before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  background: var(--forest);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.timeline > div:last-child:before {
+  background: var(--accent);
+}
+.guesses > div {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 3fr 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 15px;
+}
+.guesses b {
+  text-align: right;
+}
+.guesses div div {
+  background: var(--soft);
+  height: 12px;
+  border-radius: 2px;
+}
+.guesses i {
+  display: block;
+  height: 100%;
+  background: var(--forest);
+  transform-origin: left;
+}
+.guesses > div:first-child i {
+  background: var(--accent);
+}
+.methods details {
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+  overflow: auto;
+}
+.methods summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--accent);
+}
+.hexlab {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.hexlab svg {
+  width: 100%;
+  height: 320px;
+}
+.hexlab polygon:not([stroke]) {
+  cursor: pointer;
+  stroke: var(--paper);
+  stroke-width: 0.8;
+  transition: fill 0.35s;
+}
+
+.hexlab polygon:hover {
+  fill: var(--gold);
+}
+.keyline {
+  justify-content: start;
+  gap: 0;
+  font-size: 13px;
+  margin: 10px 0 20px;
+}
+.keyline i {
+  width: 32px;
+  height: 10px;
+}
+.keyline i:first-child {
+  margin-left: 8px;
+}
+.keyline i:last-child {
+  margin-right: 8px;
+}
+.methods code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  background: var(--soft);
+  border-left: 3px solid var(--forest);
+}
+.mixrow {
+  border-bottom: 1px solid var(--line);
+  padding: 8px;
+}
+.methods ol {
+  padding-left: 24px;
+}
+.methods li::marker {
+  color: var(--accent);
+  font-weight: 800;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .labintro img {
+    animation: drift 1s ease-out;
+  }
+  .guesses i {
+    animation: grow 0.6s ease-out;
+  }
+  .hexlab polygon:not([stroke]) {
+    animation: reveal 0.55s ease-out backwards;
+  }
+  .hexlab polygon:nth-child(3n) {
+    animation-delay: 0.1s;
+  }
+  .hexlab polygon:nth-child(3n + 1) {
+    animation-delay: 0.2s;
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateY(12px) rotate(-5deg);
+      opacity: 0;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hexlab polygon {
+    transition: none;
+  }
+}
+@media (max-width: 720px) {
+  .labintro {
+    padding: 30px 0;
+    position: relative;
+  }
+  .labintro img {
+    position: absolute;
+    right: 0;
+    top: 14px;
+    width: 50px;
+    margin: 0;
+  }
+  .labrow {
+    display: block;
+  }
+  .timeline {
+    grid-template-columns: 1fr 1fr;
+    padding: 14px;
+  }
+  .guesses > div {
+    grid-template-columns: 1fr auto;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .guesses strong {
+    text-align: right;
+  }
+  .hexlab {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+  .hexlab svg {
+    height: 260px;
+  }
+  .methods table {
+    font-size: 13px;
+  }
+  .methods td,
+  .methods th {
+    padding: 7px 2px;
+  }
+}

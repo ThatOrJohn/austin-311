@@ -1,0 +1,9 @@
+{
+  "version": "v1",
+  "classifierSteps": 100,
+  "learningRate": 0.45,
+  "l2": 0.012,
+  "priorDays": 5,
+  "calibrationDays": 90,
+  "sampleSize": 22000
+}

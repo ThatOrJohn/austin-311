@@ -49,3 +49,25 @@ writeFileSync(
     ),
   }),
 );
+
+// Public methodology summary. Keep raw requests and the private ledger out of builds.
+const totals = archive.index.cats.map(() => 0);
+let unmapped = 0;
+for (const { date } of days) {
+  const { counts, actualTypes, next, maps } = archive[date];
+  if (
+    counts.length !== archive.index.cells.length + 1 ||
+    next.length !== 3 ||
+    maps.length !== 4 ||
+    next.some((p) => p.length !== totals.length)
+  )
+    throw Error("Review Behind the Cloud for changed forecast schema: " + date);
+  unmapped += counts.at(-1);
+  for (const [type, count] of actualTypes.flat()) totals[type] += count;
+}
+if (sum(totals) !== sum(deck.map((d) => d.count)))
+  throw Error("Incomplete archive category counts");
+writeFileSync(
+  "public/replay/methods.json",
+  JSON.stringify({ totals, unmapped }),
+);

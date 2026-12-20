@@ -107,3 +107,9 @@ Private Blob paths traffic/signals/YYYY-MM/ and traffic/incidents/YYYY-MM/ hold 
 A failure on either feed logs an error, records a separate private traffic/failures/ entry when storage is available, and retains successful writes. Check both Stored messages in Vercel logs after a manual trigger with `vercel crons run '/api/traffic?traffic=preissue'`. The trigger acknowledgement alone does not confirm persistence.
 
 [External data backtest](docs/external.md) compares weather, road traffic and UT home games against the published replay.
+
+## Behind the Cloud
+
+Open /behind-the-cloud or follow the link from a dated forecast. The page loads separately from the dashboard. The build checks the forecast array dimensions and reconciles category totals with all daily counts before writing public/replay/methods.json. Live calls, ingestion times and paired comparisons come from /api/live on page load. The current fit settings come from model-spec.json, shared by station.py and the page. Issued calls retain their own version and timestamps.
+
+After npm run build, run `node tests/methods.mjs` for rendering checks and `.venv/bin/python tests/methods_browser.py http://127.0.0.1:4173` against the preview for desktop and mobile checks.

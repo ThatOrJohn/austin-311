@@ -1041,6 +1041,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
             {live ? "Recorded forecast" : "Simulated issue"}
           </div>
           <h2>Behind the cloud</h2>
+          <a href={`/behind-the-cloud?view=${live ? "live" : "replay"}&date=${r.date}`}>How we made this forecast →</a>
           <p>
             Issued {time(r.issued)}
             <br />
@@ -1068,6 +1069,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
 }
 const params = new URLSearchParams(location.search);
 const paths = {
+  lab: "M9 3h6M10 3v7L3 20q0 1 2 1h14q2 0 2-1l-7-10V3M7 15h10",
   rise: "M2 18l7-8 5 4 8-9 M15 5h7v7",
   fall: "M2 6l7 8 5-4 8 9 M15 19h7v-7",
   check: "M3 12l6 6L21 5",
@@ -1208,6 +1210,7 @@ function App() {
             <Logo />
             Mostly Complainty
           </a>
+          <a href="/behind-the-cloud" aria-label="Behind the Cloud"><Icon name="lab" />Behind the Cloud</a>
           <a href="#record">
             <Icon name="stats" />
             Track record
@@ -1436,4 +1439,16 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const Methods = React.lazy(() => import("./Methods"));
+const methodsPage = /^\/behind-the-cloud\/?$/.test(location.pathname);
+if (methodsPage) document.title = "Behind the Cloud · Mostly Complainty";
+createRoot(document.getElementById("root")!).render(methodsPage ? <>
+  <header><div>
+    <a className="brand" href="/"><Logo />Mostly Complainty</a>
+    <a href="/" aria-label="Forecast"><Icon name="map" />Forecast</a>
+    <Theme />
+  </div></header>
+  <React.Suspense fallback={<main>Opening the forecast archive…</main>}>
+    <Methods {...{get, time, rank, color, Comparison}} />
+  </React.Suspense>
+</> : <App />);

@@ -1172,3 +1172,9 @@ aside h2,.forecast-preview strong{overflow-wrap:anywhere}
   .local-odds strong { grid-column: 1 / -1 }
   .local-odds button { padding: 10px 6px; gap: 3px }
 }
+
+@media (max-width: 420px) {
+  header > div {gap: 2px}
+  header a:not(.brand), header .theme, header .share {padding: 6px}
+  header .brand {font-size: clamp(18px, 6vw, 24px)}
+}
