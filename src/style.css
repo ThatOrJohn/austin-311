@@ -1133,7 +1133,7 @@ aside h2,.forecast-preview strong{overflow-wrap:anywhere}
 }
 
 .forecast-context {
-  margin: 0 0 16px;
+  margin: 0 0 10px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.45;
@@ -1152,7 +1152,7 @@ aside h2,.forecast-preview strong{overflow-wrap:anywhere}
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   font-size: 14px;
 }
 .local-odds button {
@@ -1168,9 +1168,22 @@ aside h2,.forecast-preview strong{overflow-wrap:anywhere}
 }
 @media (max-width: 720px) {
   .intro { max-width: none; text-align: center; font-size: 15px; text-wrap: balance }
-  .local-odds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 13px }
-  .local-odds strong { grid-column: 1 / -1 }
-  .local-odds button { padding: 10px 6px; gap: 3px }
+  /* One row that scrolls sideways, so the map stays near the top of the screen. */
+  .local-odds {
+    display: grid;
+    grid-template-columns: repeat(4, max-content);
+    gap: 2px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    /* Fade the right edge so the hidden last button reads as more to scroll. */
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 28px;
+    font-size: 13px;
+  }
+  .local-odds strong { grid-column: 1 / -1; position: sticky; left: 0; width: max-content; max-width: calc(100vw - 32px) }
+  .local-odds button { padding: 7px 10px; gap: 6px; white-space: nowrap; scroll-snap-align: start }
 }
 
 @media (max-width: 420px) {

@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         page.get_by_role("link", name="Behind the Cloud", exact=True).click()
         expect(page.locator(".guesses")).to_be_visible()
         page.get_by_label("Forecast to inspect").select_option("replay:2025-01-01")
-        expect(page.locator(".methods [aria-live]").first).to_contain_text("/1 correct")
+        expect(page.locator(".methods [aria-live]:not(#stageInfo)")).to_contain_text("/1 correct")
         page.get_by_label("Austin grid cell").select_option("1")
         expect(page.locator(".hexlab th").first).to_have_text("Cell 2")
         page.get_by_label("Scoring period").select_option("2025")

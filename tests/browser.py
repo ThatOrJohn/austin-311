@@ -10,7 +10,7 @@ with sync_playwright() as p:
         page.goto(sys.argv[1] + "/?view=replay", wait_until="domcontentloaded")
         page.wait_for_selector(".big", timeout=16000)
         assert page.locator(".accuracy strong").all_text_contents() == ["27%", "0.49"]
-        assert "2026 replay" in page.locator(".accuracy").text_content()
+        assert "2026 simulation" in page.locator(".accuracy").text_content()
         page.get_by_label("Theme").select_option("light")
         for option in page.locator(".theme option").all():
             assert option.evaluate(
@@ -95,7 +95,7 @@ with sync_playwright() as p:
         page.get_by_label("Previous day").click()
         page.get_by_label("Your guess").wait_for()
         assert opacity.input_value() == "65"
-        page.get_by_text("Live calls", exact=True).click()
+        page.get_by_text("Live forecasts", exact=True).click()
         page.wait_for_timeout(300)
         print(page.locator("main").inner_text()[:250], errors)
         assert not errors
@@ -109,7 +109,7 @@ with sync_playwright() as p:
     )
     page.goto(sys.argv[1] + "/?view=live")
     page.get_by_text("Stale feed", exact=False).wait_for()
-    page.get_by_text("Awaiting the first recorded call").wait_for()
+    page.get_by_text("Waiting for the first live forecast").wait_for()
     assert "Live accuracy will appear" in page.locator(".accuracy").inner_text()
     print("Stale and empty states passed")
 
@@ -149,6 +149,8 @@ with sync_playwright() as p:
     mobile.wait_for_selector(".big")
     assert mobile.get_by_label("Theme").input_value() == "dark"
     session = mobile.context.new_cdp_session(mobile)
+    # Start gestures on the map itself, wherever the layout puts it.
+    start = round(mobile.locator(".viewport").bounding_box()["y"]) + 110
 
     def swipe(xs):
         for step in range(11):
@@ -156,7 +158,7 @@ with sync_playwright() as p:
                 "Input.dispatchTouchEvent",
                 {
                     "type": "touchMove" if step else "touchStart",
-                    "touchPoints": [{"x": x, "y": 620 - 10 * step} for x in xs],
+                    "touchPoints": [{"x": x, "y": start - 10 * step} for x in xs],
                 },
             )
             mobile.wait_for_timeout(25)
@@ -176,7 +178,8 @@ with sync_playwright() as p:
     assert mobile.evaluate("scrollY") == 0
     assert hex_top() < top - 50
     map_top = round(mobile.locator(".viewport").bounding_box()["y"])
-    mobile.touchscreen.tap(255, map_top + 140)
+    # Tap the strip of map visible above the fold.
+    mobile.touchscreen.tap(255, min(map_top + 140, 844 - 50))
     mobile.wait_for_function("localStorage.getItem('cell') !== null")
     preview = mobile.locator(".forecast-preview")
     preview.wait_for()
