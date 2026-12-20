@@ -42,6 +42,7 @@ with sync_playwright() as pw:
         expect(panel).to_contain_text("0 of 90 days settled")
         expect(panel).to_be_in_viewport()
         expect(panel.locator("table")).to_have_count(0)
+        expect(panel.locator(".maeEmpty")).to_be_visible()
         fixture = dict(
             version="quiet-neural-v1", first="2026-12-21", last="2027-03-20",
             settled=1, pending=["2026-12-23"], missed=["2026-12-22"], asOf=1798400000,
@@ -60,6 +61,60 @@ with sync_playwright() as pw:
         expect(panel).to_contain_text("+3.33%")
         panel.locator("summary").click()
         expect(panel.get_by_text("2026-12-21", exact=True)).to_be_visible()
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        expect(panel.locator(".maePlot i")).to_have_count(2)
+        fixture.update(settled=3, daily=[
+            dict(date="2026-12-25", cellMAE=[.6, .54], cityMAE=[30, 30], quietCells=0, quietAbsError=[0, 0]),
+            dict(date="2026-12-21", cellMAE=[.5, .49], cityMAE=[15, 20], quietCells=100, quietAbsError=[30, 27]),
+            dict(date="2026-12-24", cellMAE=[.4, .44], cityMAE=[45, 43], quietCells=200, quietAbsError=[30, 27]),
+        ])
+        page.reload()
+        readout = panel.locator(".maeReadout")
+        expect(readout).to_contain_text("Hybrid 0.49000")
+        expect(readout).to_contain_text("v1 0.50000")
+        expect(panel.locator(".maePlot polyline")).to_have_count(2)
+        picker = panel.get_by_label("MAE through")
+        expect(picker.locator("option")).to_have_count(3)
+        picker.select_option("2026-12-24")
+        expect(readout).to_contain_text("v1 0.45000")
+        expect(readout).to_contain_text("Hybrid 0.46500")
+        expect(readout).to_contain_text("+3.33%")
+        for name, base, candidate in [
+            ("Quiet cells", "0.20000", "0.18000"),
+            ("Citywide totals", "30.00", "31.50"),
+            ("All cells", "0.45000", "0.46500"),
+        ]:
+            toggle = panel.get_by_role("button", name=name, exact=True)
+            toggle.click()
+            expect(toggle).to_have_attribute("aria-pressed", "true")
+            expect(picker).to_have_value("2026-12-24")
+            expect(readout).to_contain_text("v1 " + base)
+            expect(readout).to_contain_text("Hybrid " + candidate)
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        panel.locator(".maePlot svg").click()
+        expect(picker).to_have_value("2026-12-25")
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        rolling = panel.get_by_role("button", name="7-day rolling")
+        rolling.click()
+        expect(readout).to_contain_text("3 of 7 days settled")
+        fixture["daily"].append(dict(date="2026-12-28", cellMAE=[.8, .64],
+                                     cityMAE=[15, 17], quietCells=100, quietAbsError=[9, 6]))
+        fixture["settled"] = 4
+        page.reload()
+        rolling.click()
+        expect(readout).to_contain_text("3 of 7 days settled")
+        expect(readout).to_contain_text("v1 0.60000")
+        expect(readout).to_contain_text("Hybrid 0.54000")
+        panel.get_by_role("button", name="Quiet cells").click()
+        expect(readout).to_contain_text("v1 0.13000")
+        expect(readout).to_contain_text("Hybrid 0.11000")
+        panel.get_by_role("button", name="Citywide totals").click()
+        expect(readout).to_contain_text("v1 30.00")
+        expect(readout).to_contain_text("Hybrid 30.00")
+        picker.select_option("2026-12-24")
+        panel.get_by_role("button", name="Cumulative").click()
+        expect(picker).to_have_value("2026-12-24")
+        expect(readout).to_contain_text("Hybrid 31.50")
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
         page.close()
     browser.close()

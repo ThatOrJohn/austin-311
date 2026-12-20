@@ -56,3 +56,19 @@ def test_real_fit_and_snapshot_guard(monkeypatch):
     assert counts[-1] == call["maps"][3][-1]
     with pytest.raises(ValueError):
         h.predict({}, dict(call, snapshot="changed"))
+
+
+def test_quiet_chart_matches_pooled_score():
+    calls, pairs = [], {}
+    for i, weekday in enumerate(([.2, 1, 0], [.1, .8, 0], [1, 2, 0])):
+        d = s.day(s.index(h.FIRST) + i)
+        calls.append(dict(date=d, version="v1", maps=[[], weekday, [], [1, 2, 9]],
+                          results=[dict(truth=dict(counts=[0, 0, 0]))]))
+        pairs[d] = dict(counts=[[0, 2, 9], [2, 1, 9], [1, 2, 9]][i])
+    report = h.report(dict(calls=calls), pairs)
+    daily = report["daily"]
+    assert [r["quietCells"] for r in daily] == [1, 2, 0]
+    assert daily[2]["quietAbsError"] == [0, 0]
+    for i, name in enumerate(report["dailyOrder"]):
+        total = sum(r["quietAbsError"][i] for r in daily)
+        assert total / 3 == pytest.approx(report[name]["quietMAE"])

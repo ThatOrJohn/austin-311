@@ -140,7 +140,9 @@ def report(state, pairs):
         err = np.array([call["maps"][3], pairs[d]["counts"]]) - truth
         errors.append(err)
         busy.append(np.array(call["maps"][1][:-1]) >= 1)
+        quiet = np.abs(err[:, :-1][:, ~busy[-1]])
         daily.append(dict(date=d, cellMAE=np.abs(err[:, :-1]).mean(1).tolist(),
+                          quietCells=quiet.shape[1], quietAbsError=quiet.sum(1).tolist(),
                           cityMAE=np.abs(err.sum(1)).tolist()))
 
     def metrics(err):

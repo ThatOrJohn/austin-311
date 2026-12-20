@@ -513,3 +513,94 @@ main.methods {
   .trialPanel table { font-size: 12px; }
   .trialPanel details { padding-inline: 0; }
 }
+.maeTrend { margin: 0 0 44px; }
+.maeReadout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 14px;
+}
+.maeReadout select { margin: 0; }
+.maeReadout strong::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  vertical-align: middle;
+  margin-right: 5px;
+  border-top: 3px solid var(--forest);
+}
+.maeReadout .baseScore::before { border-top: 3px dashed var(--accent); }
+.maePlot {
+  position: relative;
+  height: clamp(165px, 27vw, 250px);
+  margin: 26px 22px 0 46px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.maeGrid {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.maeGrid span {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+.maeTick, .maeEmpty {
+  position: absolute;
+  white-space: nowrap;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+}
+.maeEmpty {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  padding: 6px;
+}
+.maePlot svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  overflow: visible;
+}
+.maePlot i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--forest);
+  pointer-events: none;
+}
+.maePlot i.v1 { background: var(--accent); width: 13px; height: 13px; }
+.maeViews {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 3px;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.maeViews button {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: clamp(5px, 2vw, 16px);
+}
+.maeViews button:hover { border-color: var(--forest); }
+.maeViews button[aria-pressed="true"] {
+  background: var(--forest);
+  color: var(--paper);
+}
+@media (max-width: 420px) {
+  .maeViews button { font-size: 12px; padding-inline: 4px; }
+}
+.maeControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}

@@ -18,7 +18,13 @@ type Report = {
   missed?: string[];
   v1?: Scores;
   hybrid?: Scores;
-  daily?: { date: string; cellMAE: number[]; cityMAE: number[] }[];
+  daily?: {
+    date: string;
+    cellMAE: number[];
+    cityMAE: number[];
+    quietCells?: number;
+    quietAbsError?: number[];
+  }[];
 };
 
 const endpoint = "/api/live?hybrid";
@@ -34,6 +40,235 @@ function change(base: number, hybrid: number) {
   if (base == null || hybrid == null || !base) return "—";
   const delta = (100 * (hybrid - base)) / base;
   return (delta > 0 ? "+" : "") + delta.toFixed(2) + "%";
+}
+
+const views = {
+  cellMAE: ["All cells", "Average absolute error per mapped cell."],
+  quietAbsError: [
+    "Quiet cells",
+    "Average absolute error per cell with a weekday forecast below one report. Each quiet cell counts equally each day.",
+  ],
+  cityMAE: [
+    "Citywide totals",
+    "Average absolute error in the daily Austin total, including unmapped reports.",
+  ],
+} as const;
+type View = keyof typeof views;
+
+function MaeTrend({
+  daily,
+  first,
+  days,
+}: {
+  daily: Report["daily"];
+  first: string;
+  days: number;
+}) {
+  const [selected, select] = useState<string | null>(null);
+  const [view, setView] = useState<View>("cellMAE");
+  const [rolling, setRolling] = useState(false);
+  const mode = rolling ? "7-day rolling" : "Cumulative";
+  const digits = view === "cityMAE" ? 2 : 5;
+  const missing = daily.some(
+    (row) => !row[view] || (view === "quietAbsError" && row.quietCells == null),
+  );
+  const rows = (missing ? [] : [...daily]).sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  const points = rows.flatMap(({ date }, i) => {
+    // Date-only strings parse at UTC midnight, so DST cannot shorten a window.
+    const end = Date.parse(date);
+    const start = rolling ? end - 6 * 86400000 : Date.parse(first);
+    const windowRows = rows
+      .slice(0, i + 1)
+      .filter((row) => Date.parse(row.date) >= start);
+    let base = 0,
+      candidate = 0,
+      weight = 0;
+    for (const row of windowRows) {
+      const [v1, hybrid] = row[view];
+      weight += view === "quietAbsError" ? row.quietCells : 1;
+      base += v1;
+      candidate += hybrid;
+    }
+    return weight
+      ? [
+          {
+            date,
+            count: windowRows.length,
+            x: ((end - Date.parse(first)) / 86400000 / (days - 1)) * 100,
+            v1: base / weight,
+            hybrid: candidate / weight,
+          },
+        ]
+      : [];
+  });
+  const empty = missing
+    ? "Awaiting updated scores"
+    : daily.length
+      ? "No quiet cells yet"
+      : "Waiting for the first settled day";
+  const current = points.find((p) => p.date === selected) ?? points.at(-1);
+  const values = points.flatMap((p) => [p.v1, p.hybrid]);
+  const low = Math.min(...values),
+    high = Math.max(...values);
+  const step = current
+    ? Math.max(0.001, Math.ceil((high - low) * 300) / 1000)
+    : 0;
+  const bottom = current
+    ? Math.max(0, Math.floor(((high + low) / 2 - 2 * step) * 1000) / 1000)
+    : 0;
+  const y = (value: number) => 100 - ((value - bottom) / step) * 25;
+  const series = ["v1", "hybrid"] as const;
+  return (
+    <figure className="maeTrend">
+      <figcaption>
+        <h3>{mode} MAE</h3>
+        <div className="maeControls">
+          <div className="maeViews" role="group" aria-label="MAE time window">
+            <button
+              type="button"
+              aria-pressed={!rolling}
+              onClick={() => setRolling(false)}
+            >
+              Cumulative
+            </button>
+            <button
+              type="button"
+              aria-pressed={rolling}
+              onClick={() => setRolling(true)}
+            >
+              7-day rolling
+            </button>
+          </div>
+          <div className="maeViews" role="group" aria-label="MAE measure">
+            {(Object.keys(views) as View[]).map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={view === key}
+                onClick={() => setView(key)}
+              >
+                {views[key][0]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p>
+          {views[view][1]}{" "}
+          {rolling
+            ? "Each point includes settled pairs from that date and the six preceding calendar days."
+            : "Each point includes all settled pairs through that date."}{" "}
+          Lower is better.
+        </p>
+      </figcaption>
+      {current && (
+        <div className="maeReadout">
+          <label>
+            Through{" "}
+            <select
+              aria-label="MAE through"
+              value={current.date}
+              onChange={(e) =>
+                select(
+                  e.target.value === points.at(-1).date ? null : e.target.value,
+                )
+              }
+            >
+              {points.map((p) => (
+                <option key={p.date} value={p.date}>
+                  {dateLabel(p.date)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {rolling && <span>{current.count} of 7 days settled</span>}
+          <strong className="baseScore">v1 {current.v1.toFixed(digits)}</strong>
+          <strong className="hybridScore">
+            Hybrid {current.hybrid.toFixed(digits)}
+          </strong>
+          <span>{change(current.v1, current.hybrid)} vs v1</span>
+        </div>
+      )}
+      <div
+        className="maePlot"
+        role="img"
+        aria-label={
+          current
+            ? views[view][0] +
+              " " +
+              mode +
+              " MAE by Austin date. Inspect each point with the date selector above."
+            : empty
+        }
+      >
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div className="maeGrid" key={i} style={{ bottom: i * 25 + "%" }}>
+            {current && <span>{(bottom + i * step).toFixed(3)}</span>}
+          </div>
+        ))}
+        {current ? (
+          <>
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              onPointerDown={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const nearest = points.reduce((a, b) =>
+                  Math.abs(a.x - x) < Math.abs(b.x - x) ? a : b,
+                );
+                select(nearest === points.at(-1) ? null : nearest.date);
+              }}
+            >
+              <line
+                x1={current.x}
+                x2={current.x}
+                y1="0"
+                y2="100"
+                stroke="var(--muted)"
+                vectorEffect="non-scaling-stroke"
+              />
+              {series.map((key) => (
+                <polyline
+                  key={key}
+                  points={points.map((p) => p.x + "," + y(p[key])).join(" ")}
+                  fill="none"
+                  stroke={key === "v1" ? "var(--accent)" : "var(--forest)"}
+                  strokeWidth="2.5"
+                  strokeDasharray={key === "v1" ? "6 4" : undefined}
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </svg>
+            {series.map((key) => (
+              <i
+                key={key}
+                className={key}
+                style={{ left: current.x + "%", top: y(current[key]) + "%" }}
+              />
+            ))}
+          </>
+        ) : (
+          <span className="maeEmpty">{empty}</span>
+        )}
+        {[0, Math.floor(days / 2), days - 1].map((i) => (
+          <span
+            key={i}
+            className="maeTick"
+            style={{ left: (i / (days - 1)) * 100 + "%" }}
+          >
+            {new Date(Date.parse(first) + i * 86400000).toLocaleDateString(
+              "en-US",
+              { timeZone: "UTC", month: "short", day: "numeric" },
+            )}
+          </span>
+        ))}
+      </div>
+    </figure>
+  );
 }
 
 function Results({
@@ -94,11 +329,13 @@ function Results({
         <span className="missed">{missed.length} missed</span>
         <span>{days - settled - pending.length - missed.length} upcoming</span>
       </div>
+      <MaeTrend daily={daily} first={first} days={days} />
       {settled && v1 && hybrid ? (
         <>
           <p>
-            Mean absolute error (MAE) measures how many reports each forecast
-            missed by on average. Lower is better. Change is relative to v1.
+            The table covers all settled pairs. Mean absolute error (MAE)
+            measures how many reports each forecast missed by on average. Lower
+            is better. Change is relative to v1.
           </p>
           <table aria-label="Live count errors">
             <thead>
