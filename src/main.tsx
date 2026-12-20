@@ -334,7 +334,7 @@ function Accuracy({ score }) {
     <section className="accuracy" aria-label="Forecast accuracy">
       <div>
         <span className="label">
-          {live ? "Live" : score.period + " replay"} · {score.n} {score.n === 1 ? "day" : "days"}
+          {live ? "Live" : score.period + " simulation"} · {score.n} {score.n === 1 ? "day" : "days"}
         </span>
         <a href="#accuracy-details">Full results ↓</a>
       </div>
@@ -356,7 +356,7 @@ function Score({ score }) {
   const zone = score.maps[slice];
   return (
     <section className="scores" id="accuracy-details">
-      <div className="label">Track record · {score.period === "live" ? "Live calls" : "Historical replay"}</div>
+      <div className="label">Track record · {score.period === "live" ? "Live forecasts" : "Past simulations"}</div>
       <h2>How wrong were we?</h2>
       <div className="cloud-line">
         <img src="/cloud.svg" width="140" height="104" alt="" />
@@ -597,6 +597,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
       (c) => c[3] === (params.get("cell") || localStorage.getItem("cell")),
     ),
   );
+  const outlookPanel = useRef<HTMLElement>(null);
   const usual = r.maps[1],
     mean = r.maps[3],
     chance = r.maps[2];
@@ -718,7 +719,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
         "Mostly Complainty • " +
         fmt(r.date) +
         " • " +
-        (live ? "Recorded call" : "Historical replay") +
+        (live ? "Live forecast" : "Simulated forecast") +
         " • " +
         Math.round(mean.reduce((a, b) => a + b)) +
         " Austin 311 reports forecast. " + pct(chance[i]) + " chance in this " + title(compass) + " hexagon. " + outlook(chance[i]);
@@ -740,7 +741,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, 1080, 600);
     line("Mostly Complainty", 'italic 800 74px "Barlow Condensed"', ink, 44, 82, 440);
-    line((live ? "RECORDED CALL" : "HISTORICAL REPLAY") + "  /  " + fmt(r.date),
+    line((live ? "LIVE FORECAST" : "SIMULATED FORECAST") + "  /  " + fmt(r.date),
       "bold 25px monospace", "#9f381c", 46, 128, 610);
     if (skyline.naturalWidth) ctx.drawImage(skyline, 505, 151, 575, 186);
     if (cloud.naturalWidth) ctx.drawImage(cloud, 837, 16, 210, 156);
@@ -790,11 +791,23 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
           {shared}
         </div>
       )}
+      <div className="local-odds">
+        <strong>Chance of at least one 311 report near…</strong>
+        {spots.filter(s => ["Zilker Park", "Mueller", "The Domain", "South Congress"].includes(s.name)).map(({ name, index }) => (
+          <button key={name} aria-pressed={i === index} onClick={() => {
+            choose(index);
+            outlookPanel.current?.focus({ preventScroll: true });
+            outlookPanel.current?.scrollIntoView({ block: "start" });
+          }}>
+            {name} <b>{pct(chance[index])}</b>
+          </button>
+        ))}
+      </div>
       <article className="weather">
         <div className="chart">
           <div className="maptools">
             <h2>
-              <Icon name="map" /> 311 radar
+              <Icon name="map" /> 311 forecast map
             </h2>
             <label className="opacity">
               Opacity
@@ -893,7 +906,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
               : "Pick a hexagon for the local forecast. Warmer colors mean higher odds of at least one 311 report."}
           </div>
         </div>
-        <aside>
+        <aside ref={outlookPanel} tabIndex={-1} aria-label="Local outlook">
           <div className="label">
             <Icon name="pin" />
             Local outlook
@@ -1037,7 +1050,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
             <br />
             {live
               ? "Synced " + time(r.sync)
-              : "Replay assumes next-day noon availability."}
+              : "Simulations assume reports were available by noon the next day."}
           </p>
           <a
             href={
@@ -1186,7 +1199,7 @@ function App() {
           " · Twice-daily city batches. Results wait at least " +
           (feed.allowHours || 72) +
           " hours after the day ends."
-      : "Replay uses estimates because the original publication times are unknown.");
+      : "We estimate when reports became available because the city’s original publication times are unknown.");
   return (
     <>
       <header>
@@ -1216,14 +1229,23 @@ function App() {
           <div className="label">
             Austin 311 · Transportation &amp; Public Works
           </div>
-          <h1>Cloudy with a chance of <em>potholes.</em></h1>
+          <h1>Will your neighborhood <em>call 311?</em></h1>
+          <p className="intro">
+            From potholes to parking complaints, we predict where Austin will
+            report street problems each day. Pick your area on the map, then
+            see how close we got when the city posts the results.
+          </p>
           <Forecaster date={d} />
           <div className="daily-total" aria-live="polite">
             {call && call.date === d ? (
               <>
                 <strong>{Math.round(call.maps[3].reduce((a, b) => a + b, 0))}</strong>
-                <span>311 reports expected citywide
-                  <small>{live ? "Live forecast" : "Historical replay"} · {fmt(d)}</small>
+                <span>reports expected citywide
+                  <small>
+                    {Math.round(call.maps[1].reduce((a, b) => a + b, 0))} typical for a {new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })}
+                    {call.counts && <> · <b>{call.counts.reduce((a, b) => a + b, 0)} reported</b></>}
+                  </small>
+                  <small>{live ? "Live forecast" : "Simulated forecast"} · {fmt(d)}</small>
                 </span>
               </>
             ) : data && !d ? "Waiting for the first forecast" : null}
@@ -1231,14 +1253,14 @@ function App() {
         </div>
       </div>
       <main>
-        <Rumble format={fmt} />
-        <nav>
+        <nav aria-label="Forecast type and date">
           <div className="switch">
-            {["Historical replay", "Live calls"].map((s, i) => (
+            {["Past simulations", "Live forecasts"].map((s, i) => (
               <button
                 key={s}
                 aria-pressed={live === !!i}
                 onClick={() => {
+                  if (live === !!i) return;
                   mode(!!i);
                   setIdx(-1);
                 }}
@@ -1267,17 +1289,25 @@ function App() {
               >
                 ›
               </button>
-              <input
+              {last > 0 && <input
+                aria-valuetext={fmt(d)}
                 aria-label="Forecast date"
                 type="range"
                 min="0"
                 max={last}
                 value={n}
                 onChange={(e) => setIdx(+e.target.value)}
-              />
+              />}
             </div>
           )}
         </nav>
+        {d && (
+          <p className="forecast-context">
+            {live
+              ? "We publish each forecast before the day starts and score it once the city releases the reports."
+              : "Pick a date to compare what the model would have predicted with what Austin reported that day."}
+          </p>
+        )}
         {err ? (
           <p>Couldn’t load this forecast. Refresh to retry.</p>
         ) : !data ? (
@@ -1308,13 +1338,14 @@ function App() {
             ) : (
               <section>
                 <p>{note}</p>
-                <h2>Awaiting the first recorded call</h2>
+                <h2>Waiting for the first live forecast</h2>
                 <p>
                   We aim for the {(feed.issueHour || 20) - 12} PM Central hour
-                  for tomorrow. Explore the historical replay while we wait.
+                  for tomorrow. Browse past simulations while we wait.
                 </p>
               </section>
             )}
+            <Rumble format={fmt} />
             <div id="record">
               {score ? (
                 <Accuracy score={score} />
@@ -1328,7 +1359,7 @@ function App() {
             <div className="columns">
               <Score score={score} />
               <section>
-                <h2>{live ? "Live" : "Replay"} archive</h2>
+                <h2>{live ? "Live forecast" : "Simulation"} archive</h2>
                 <p>Every midnight guess, including the faceplants. Pick a date to revisit the forecast.</p>
                 <div className="archive">
                   {days
@@ -1384,9 +1415,9 @@ function App() {
                   <p>Missed dates · {feed.missed.join(", ")}</p>
                 )}
                 <p>
-                  Choose a day to download full predictions. Replay scores cover
-                  the selected year. 2025 was validation and 2026 had prior
-                  exploration. Only live calls are prospective.
+                  Choose a day to download full predictions. {!live && (
+                    <>Simulation scores cover the selected year. We used 2025 for validation and explored the 2026 data during development.</>
+                  )}
                 </p>
               </section>
             </div>

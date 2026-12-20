@@ -160,7 +160,7 @@ function Game({ date, modal, format }) {
                 <>
                   <h2>Which day got more reports?</h2>
                   <p>
-                    Historical replay · Citywide transportation & public works
+                    Actual 311 reports · Transportation & public works
                   </p>
                   <div className="match">
                     {pair.map((d, i) => (

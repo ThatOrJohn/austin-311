@@ -1131,3 +1131,44 @@ aside h2,.forecast-preview strong{overflow-wrap:anywhere}
   padding: 20px;
   color: var(--muted);
 }
+
+.forecast-context {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.intro {
+  max-width: min(58%, 62ch);
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.daily-total small b { color: var(--forest) }
+.local-odds {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.local-odds button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  font-size: inherit;
+}
+.local-odds button[aria-pressed=true] {
+  background: var(--forest);
+  color: var(--paper);
+}
+@media (max-width: 720px) {
+  .intro { max-width: none; text-align: center; font-size: 15px; text-wrap: balance }
+  .local-odds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 13px }
+  .local-odds strong { grid-column: 1 / -1 }
+  .local-odds button { padding: 10px 6px; gap: 3px }
+}
