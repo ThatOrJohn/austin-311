@@ -109,7 +109,9 @@ function outlook(probability: number) {
 
 function MapPanel({ cells, r, selected, pick, layer }) {
   const node = useRef<HTMLDivElement>(null),
-    map = useRef<L.Map>(null);
+    map = useRef<L.Map>(null),
+    tip = useRef<HTMLDivElement>(null),
+    clicked = useRef<number | null>(null);
   useEffect(() => {
     const m = L.map(node.current!, {
       scrollWheelZoom: false,
@@ -120,6 +122,12 @@ function MapPanel({ cells, r, selected, pick, layer }) {
     map.current = m;
     // Leave pinch and two-finger pan to Leaflet's TouchZoom handler.
     const el = m.getContainer();
+    const label = L.DomUtil.create("div", "radar-tip", el);
+    tip.current = label;
+    const hide = () => { label.hidden = true; };
+    hide();
+    m.on("movestart", hide);
+    el.addEventListener("mouseleave", hide);
     const start = () => m.dragging.disable();
     const end = (event: TouchEvent) => {
       if (!event.touches.length) m.dragging.enable();
@@ -135,6 +143,8 @@ function MapPanel({ cells, r, selected, pick, layer }) {
     }).addTo(m);
     return () => {
       observer.disconnect();
+      el.removeEventListener("mouseleave", hide);
+      label.remove();
       el.removeEventListener("touchstart", start, true);
       el.removeEventListener("touchend", end);
       el.removeEventListener("touchcancel", end);
@@ -144,6 +154,22 @@ function MapPanel({ cells, r, selected, pick, layer }) {
   useEffect(() => {
     const m = map.current!,
       group = L.layerGroup().addTo(m);
+    const label = tip.current!;
+    // Selection rebuilds the polygons. Keep one label outside that layer group.
+    function show(event: L.LeafletMouseEvent, content: string) {
+      const rect = m.getContainer().getBoundingClientRect();
+      const { x, y } = event.containerPoint;
+      label.innerText = content;
+      label.hidden = false;
+      const width = label.offsetWidth;
+      const height = label.offsetHeight;
+      const left = x + width + 20 <= rect.width ? x + 12 : x - width - 12;
+      const top = Math.max(0, -rect.top) + 8;
+      const bottom = Math.min(rect.height, window.innerHeight - rect.top) - 8;
+      label.style.left = `min(${Math.max(8, left)}px, 100% - ${width + 8}px)`;
+      const yOffset = Math.max(top, Math.min(y - height / 2, bottom - height));
+      label.style.top = `min(${yOffset}px, 100% - ${height + 8}px)`;
+    }
     cells.forEach(([, , bound], i) => {
       let p = r.maps[2][i],
         dif = r.maps[3][i] - r.maps[1][i];
@@ -161,22 +187,30 @@ function MapPanel({ cells, r, selected, pick, layer }) {
                 : "#d3d1c1"
           : color(p),
       })
-        .bindTooltip(
-          outlook(p) + "<br>" + pct(p) + " chance · " +
-            r.maps[3][i].toFixed(1) + " expected" +
-            (layer ? "<br>" + (dif > 0 ? "+" : "") + dif.toFixed(2) + " vs. usual" : ""),
-          { className: "radar-tip" },
-        )
-        .on("click", (event) => pick(i, event.originalEvent.clientY))
+        .on("mouseover click", (event: L.LeafletMouseEvent) => {
+          if (event.originalEvent.buttons) return;
+          show(event, [
+            outlook(p),
+            pct(p) + " chance · " + r.maps[3][i].toFixed(1) + " expected",
+            ...(layer ? [(dif > 0 ? "+" : "") + dif.toFixed(2) + " vs. usual"] : []),
+          ].join("\n"));
+          if (event.type === "click") {
+            clicked.current = i;
+            pick(i, event.originalEvent.clientY);
+          }
+        })
+        .on("mouseout", () => { label.hidden = true; })
         .addTo(group);
       if (i === selected) poly.bringToFront();
     });
-    if (!m.getBounds().contains(cells[selected].slice(0, 2)))
+    if (clicked.current !== selected && !m.getBounds().contains(cells[selected].slice(0, 2)))
       m.panTo(cells[selected].slice(0, 2));
+    clicked.current = null;
     return () => {
       group.remove();
     };
   }, [r, selected, layer]);
+  useEffect(() => { tip.current!.hidden = true; }, [r, layer]);
   return <div className="map" ref={node} />;
 }
 function Comparison({ record }) {

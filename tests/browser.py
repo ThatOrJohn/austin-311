@@ -31,6 +31,33 @@ with sync_playwright() as p:
         opacity.press("End")
         assert cell.evaluate("el => getComputedStyle(el).fillOpacity") == "1"
         opacity.fill("65")
+        if w == 1280:
+            radar = page.locator(".map.leaflet-container")
+            radar.evaluate("el => el.scrollIntoView({block: 'center'})")
+            page.wait_for_timeout(600)
+            for edge in ("top", "bottom", "top"):
+                x, y = radar.evaluate("""(el, edge) => {
+                    const box = el.getBoundingClientRect();
+                    for (let dy = 25; dy < 100; dy += 5) {
+                        const y = edge === 'top' ? box.top + dy : box.bottom - dy;
+                        for (let x = box.left + 50; x < box.right - 50; x += 10)
+                            if (document.elementFromPoint(x,y)?.matches('.hex')) return [x,y];
+                    }
+                }""", edge)
+                page.mouse.click(x, y)
+                tip = radar.locator(".radar-tip:visible")
+                tip.wait_for(timeout=2000)
+                assert "vs. usual" in tip.inner_text()
+                assert tip.evaluate("""el => {
+                    const t = el.getBoundingClientRect(), m = el.closest('.map').getBoundingClientRect();
+                    return t.top >= m.top && t.bottom <= m.bottom &&
+                           t.left >= m.left && t.right <= m.right;
+                }""")
+                page.mouse.down()
+                page.mouse.move(x + 25, y + (45 if edge == "top" else -45), steps=8)
+                page.mouse.up()
+                page.wait_for_timeout(400)
+                assert tip.count() <= 1
         with page.expect_download(timeout=5000) as card:
             page.get_by_role("button", name="Share forecast").click()
         assert card.value.suggested_filename.endswith(".png")

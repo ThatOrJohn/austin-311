@@ -820,7 +820,7 @@ td:first-child {
 }
 
 @media (max-width: 850px), (pointer: coarse) {
-  .map .leaflet-tooltip,
+  .map .radar-tip,
   .forecast-preview + .gesture {
     display: none;
   }
@@ -998,6 +998,12 @@ aside .cloud-line { color: var(--accent) }
   color: var(--muted);
 }
 .map .radar-tip {
+  position: absolute;
+  z-index: 650;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  overflow-wrap: anywhere;
   background: #fff9e8;
   border: 2px solid #193e36;
   border-radius: 12px;
