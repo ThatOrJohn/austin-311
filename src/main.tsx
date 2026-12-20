@@ -1014,8 +1014,10 @@ function App() {
     <>
       <header>
         <div>
-          <Logo />
-          <div className="brand">Mostly Complainty</div>
+          <a className="brand" href="/">
+            <Logo />
+            Mostly Complainty
+          </a>
           <a href="#record">
             <Icon name="stats" />
             Track record

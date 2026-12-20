@@ -53,10 +53,9 @@ header > div {
   height: 56px;
   gap: 16px;
 }
-header > div > svg {
+.brand > svg {
   width: 42px;
   height: 40px;
-  margin-right: -10px;
 }
 .brand,
 h1,
@@ -73,6 +72,7 @@ h2,
   font-style: italic;
 }
 .brand {
+  gap: 6px;
   font-size: 30px;
   letter-spacing: -0.8px;
   margin-right: auto;
@@ -661,7 +661,10 @@ td:first-child {
   .weather {
     grid-template-columns: 1fr;
   }
-  header a {
+  .brand {
+    gap: 0;
+  }
+  header a:not(.brand) {
     font-size: 0;
     gap: 0;
     margin: 0;
@@ -689,11 +692,11 @@ td:first-child {
     height: 50px;
     gap: 7px;
   }
-  header > div > svg {
+  .brand > svg {
     width: 36px;
-    margin-right: -4px;
   }
   .brand {
+    gap: 3px;
     font-size: clamp(21px, 6.6vw, 30px);
   }
   .theme span,
@@ -703,7 +706,7 @@ td:first-child {
   }
   .theme,
   .share,
-  header a {
+  header a:not(.brand) {
     padding: 8px;
   }
   .sky > div {
