@@ -117,3 +117,13 @@ A failure on either feed logs an error, records a separate private traffic/failu
 Open /behind-the-cloud or follow the link from a dated forecast. The page loads separately from the dashboard. The build checks the forecast array dimensions and reconciles category totals with all daily counts before writing public/replay/methods.json. Live calls, ingestion times and paired comparisons come from /api/live on page load. The current fit settings come from model-spec.json, shared by station.py and the page. Issued calls retain their own version and timestamps.
 
 After npm run build, run `node tests/methods.mjs` for rendering checks and `.venv/bin/python tests/methods_browser.py http://127.0.0.1:4173` against the preview for desktop and mobile checks.
+
+## Forecast diagnostics and offline count comparisons
+
+The dashboard shows citywide 80% prediction intervals and rolling drift metrics. See [interval coverage](docs/models.md#citywide-intervals-and-drift) and [historical model comparisons](docs/models.md#count-experiments). Run the monitor tests with the methodology suite. To repeat the offline comparison after seed.py, install the analysis-only dependency in the local environment.
+
+```sh
+node --test tests/monitor.test.mjs
+.venv/bin/python -m pip install scikit-learn==1.10.0
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python count_replay.py
+```

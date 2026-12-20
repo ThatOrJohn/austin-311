@@ -5,5 +5,18 @@
   "l2": 0.012,
   "priorDays": 5,
   "calibrationDays": 90,
-  "sampleSize": 22000
+  "sampleSize": 22000,
+  "countExperiment": {
+    "iterations": 40,
+    "leaves": 12,
+    "learningRate": 0.08,
+    "minLeaf": 60,
+    "nbSteps": 12,
+    "ridge": 20
+  },
+  "interval": {
+    "level": 0.8,
+    "window": 90,
+    "minimum": 30
+  }
 }

@@ -117,3 +117,31 @@ The global model picked **Traffic signals**. The first report was **Road marking
 Compare candidates on identical dates, first across all mapped cell-days and then separately where the weekday mean is at least one (Busy) or below one (Quiet). The same cell can switch groups by weekday. The learned map reduced both headline errors in both replay periods. See the [results table](../README.md#replay-and-model-selection) for the measured differences.
 
 Before changing the displayed model, check calibration and both slices, document the comparison, bump `VERSION` in `station.py` and preserve issued calls. Selection is explicit in `Board` and `MapPanel` in [the frontend](../src/main.tsx). Run [the test suite](../README.md#run-locally), including [time boundaries, corrections and future-row checks](../tests/test_station.py) and [browser checks](../tests/browser.py).
+
+## Citywide intervals and drift
+
+[The monitor](../src/monitor.mjs) sums all count predictions, including unmapped reports. For each version separately, take the last 90 eligible absolute citywide errors, with a minimum of 30. Replay admits targets through D−2. Live uses the last settlement revision timestamped strictly before issuance for each earlier call. No historical simulation fills live gaps. Ranges are reconstructed from the archive at build time or the live response at display time under the current settings. They are derived diagnostics, not separately archived forecasts.
+
+For n errors, the rolling conformal radius is the error at ascending rank ceil(0.8 × (n + 1)), starting at rank one, with a half-report minimum. Keep nonnegative integers within that radius of the unrounded forecast. Serial dependence and changing demand mean actual coverage may differ from 80%.
+
+| Historical simulation | Covered / eligible | Coverage | Mean upper minus lower |
+|---|---:|---:|---:|
+| 2025 | 264 / 334 | 79.0% | 97.8 reports |
+| Jan 1 – Dec 18, 2026 | 284 / 352 | 80.7% | 89.9 reports |
+
+The track record uses the latest version in the chosen feed, independent of the selected date. Windows of 7, 30 and 90 settled calls skip pending or missing dates. Change subtracts the preceding equal window’s citywide MAE when available. Bias averages forecast minus actual. Brier averages mapped cell errors. Coverage excludes warm-up calls. Corrections update these descriptive metrics without changing earlier issue-time inputs. No alert threshold or automatic model change applies.
+
+## Count experiments
+
+[Offline replay](../count_replay.py) compares count means only. Each weekly fit repeats v1’s seeded sample of 22,000 cell-days with the same 90-day holdout, features and weekday exposure. The script verifies counts and weekday means against the frozen archive. NB2 uses variance μ + αμ² with a nonnegative moment estimate of α updated during penalized Fisher scoring. Histogram gradient boosting fits the count divided by exposure with exposure weights and Poisson loss, then multiplies the predicted rate by exposure. Settings are in model-spec.json. The baseline uses archived v1 predictions.
+
+| Historical period | Model | Cell MAE | Busy | Quiet | Citywide bias | Citywide MAE |
+|---|---|---:|---:|---:|---:|---:|
+| 2025 (365 days) | v1 | .47518 | 1.87566 | .21762 | +7.10 | 33.41 |
+| | NB2 | .47945 | 1.91509 | .21542 | +10.44 | 34.36 |
+| | Boosted trees | .48139 | 1.95006 | .21128 | +13.84 | 36.00 |
+| Jan 1 – Dec 18, 2026 (352 days) | v1 | .48794 | 1.85414 | .22545 | −2.04 | 29.42 |
+| | NB2 | .49163 | 1.88645 | .22364 | +3.19 | 29.68 |
+| | Boosted trees | .49309 | 1.91509 | .21989 | +0.29 | 30.58 |
+
+Keep v1. Both alternatives reduced quiet-cell MAE, but busy-cell, overall and citywide MAE rose in both periods. These exploratory runs use previously examined dates. Neither candidate changes occurrence probabilities, first-report picks or live issuance.

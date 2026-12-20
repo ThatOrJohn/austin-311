@@ -1,3 +1,5 @@
+import { monitor, drift } from "./monitor.mjs";
+import spec from "../model-spec.json";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import L from "leaflet";
@@ -1128,6 +1130,34 @@ function Theme() {
     </label>
   );
 }
+function Drift({ rows, live }) {
+  const version = rows.at(-1)?.version;
+  const windows = drift(rows, version);
+  const last = [...rows].reverse().find(r => r.version === version && r.error != null);
+  const signed = (v: number) => (v > 0 ? "+" : "") + v.toFixed(1);
+  return (
+    <section className="drift">
+      <h3>Forecast drift</h3>
+      <p>{live ? "Live" : "Historical replay"} · {version} {last && "through " + last.date}</p>
+      {windows.length ? <>
+        <div style={{overflowX:"auto"}}>
+          <table>
+            <thead><tr><th>Calls</th><th>MAE</th><th>Change</th><th>Bias</th><th>Brier</th><th>In range</th></tr></thead>
+            <tbody>{windows.map(w => <tr key={w.n}>
+              <th>{w.n}</th><td>{w.mae.toFixed(1)}</td>
+              <td>{w.change == null ? "—" : signed(w.change)}</td>
+              <td>{signed(w.bias)}</td><td>{w.brier.toFixed(4)}</td>
+              <td>{w.evaluated ? w.covered + "/" + w.evaluated : "—"}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <p>Each row uses the latest settled calls. Citywide MAE is the average miss in reports. Positive change means larger misses than the preceding equal window. Positive bias means overprediction.</p>
+        <p>Lower Brier scores mean more accurate map probabilities. In range counts citywide totals inside the {pct(spec.interval.level)} interval among calls with a range.</p>
+      </> : <p>Monitoring starts after seven settled calls for this version.</p>}
+    </section>
+  );
+}
+
 function App() {
   const [archiveSize, showMore] = useState(40);
   const [live, mode] = useState(params.get("view") === "live"),
@@ -1142,7 +1172,7 @@ function App() {
     ])
       .then(([a, c]) => {
         if (!params.has("view") && c.days.length) mode(true);
-        load({ ...a, live: c });
+        load({ ...a, live: { ...c, diagnostics: monitor(c.days, true) } });
       })
       .catch(() => error(true));
   }, []);
@@ -1178,6 +1208,8 @@ function App() {
     if (data && params.has("date"))
       setIdx(days.findIndex((v) => v.date === params.get("date")));
   }, [data]);
+  const diagnostics = (live ? data?.live : data)?.diagnostics ?? [];
+  const interval = diagnostics[n];
   const feed = data?.live,
     scores = live ? feed?.scores : data?.scores,
     score = scores?.find(
@@ -1248,6 +1280,9 @@ function App() {
                     {Math.round(call.maps[1].reduce((a, b) => a + b, 0))} typical for a {new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })}
                     {call.counts && <> · <b>{call.counts.reduce((a, b) => a + b, 0)} reported</b></>}
                   </small>
+                  <small>{interval?.range
+                    ? pct(spec.interval.level) + " prediction interval · " + interval.range.join("–") + " reports"
+                    : "Range warming up · " + (interval?.n ?? 0) + "/" + spec.interval.minimum + " prior results"}</small>
                   <small>{live ? "Live forecast" : "Simulated forecast"} · {fmt(d)}</small>
                 </span>
               </>
@@ -1355,6 +1390,7 @@ function App() {
               ) : live && feed && !feed.error ? (
                 <p className="accuracy">Live accuracy will appear once the city’s records are in.</p>
               ) : null}
+              <Drift rows={diagnostics} live={live} />
               {live && feed.comparison && (
                 <Comparison record={feed.comparison} />
               )}

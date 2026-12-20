@@ -742,6 +742,21 @@ export function FieldNotes({
       {f?.comparison && <Comparison record={f.comparison} />}
       <section>
         <div className="label">04 / Experiment log</div>
+        <h2>How much could the total vary?</h2>
+        <p>
+          The citywide {spec.interval.level * 100}% prediction interval uses the latest
+          {" "}{spec.interval.window} eligible absolute misses for this model version.
+          It starts with {spec.interval.minimum} results. Replay uses simulated availability
+          through two days before the target. Live ranges use only results known before issue.
+          Sudden changes can reduce coverage.
+        </p>
+        <p>
+          Forecast drift compares citywide error across adjacent groups of settled calls.
+          The latest corrections update the scores. The range for an earlier call stays fixed.
+          In the 2025 and January–December 18, 2026 replays, negative binomial regression
+          and boosted trees both missed by more per cell overall than v1.
+          {" "}<a href={repo + "docs/models.md#count-experiments"}>See the offline comparisons</a>.
+        </p>
         <h2>Does football move the needle?</h2>
         <p>
           Adding UT home games alone nudged 2026 simulated count error from

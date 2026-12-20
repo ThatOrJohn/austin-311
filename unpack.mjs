@@ -1,3 +1,4 @@
+import { monitor } from "./src/monitor.mjs";
 // The Git checkout needs only this public, aggregate archive.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -41,6 +42,7 @@ writeFileSync(
     cells: archive.index.cells,
     days,
     scores: archive.scores,
+    diagnostics: monitor(days.map(({date}) => archive[date]), false),
     recentDays: Object.fromEntries(
       days.slice(-8, -1).map(({ date }) => {
         const { counts, maps } = archive[date];

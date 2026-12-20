@@ -25,6 +25,8 @@ with sync_playwright() as p:
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
         total = page.locator(".daily-total strong")
         assert total.inner_text().isdigit()
+        assert "80% prediction interval · 176–253" in page.locator(".daily-total").inner_text()
+        assert page.locator(".drift tbody th").all_text_contents() == ["7", "30", "90"]
         assert page.locator(".scrub strong").inner_text().strip() in page.locator(".daily-total").inner_text()
         radar = page.locator(".viewport").bounding_box()
         assert radar["y"] + 120 <= (844 if w == 390 else 768)
