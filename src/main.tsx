@@ -49,6 +49,28 @@ const colors = [
 const cuts = [0, 0.1, 0.25, 0.5, 0.75, 0.9];
 const color = (p: number) => colors[cuts.filter((t) => p >= t).length - 1];
 const title = (s: string) => s[0].toUpperCase() + s.slice(1);
+const quips = [
+  "I’ve got a sinking feeling about that pothole.",
+  "I asked for a sign. It’s facing the wrong way.",
+  "I’m just here to report a low-hanging cloud.",
+  "My other job is shading parked cars.",
+  "I’ve seen smoother roads on the moon.",
+  "I put the “ugh” in rush hour.",
+  "I tried to call 311. All I got was thunder.",
+];
+
+function Forecaster({ date }) {
+  const [offset, cycle] = useState(0);
+  const day = Math.floor(Date.parse(date) / 86400000) || 0;
+  return (
+    <button className="forecaster" onClick={() => cycle(offset + 1)}
+      aria-label="Another wisecrack from the forecast cloud">
+      <span aria-live="polite">{quips[(day + offset) % quips.length]}</span>
+      <img src="/cloud.svg" alt="" />
+    </button>
+  );
+}
+
 function Logo() {
   return (
     <svg width="74" height="58" viewBox="0 0 85 66" aria-hidden>
@@ -77,6 +99,14 @@ function Logo() {
     </svg>
   );
 }
+function outlook(probability: number) {
+  if (probability >= .9) return "I’d keep the line open.";
+  if (probability >= .65) return "I hear dialing.";
+  if (probability >= .35) return "My crystal ball is foggy.";
+  if (probability >= .1) return "A slight chance of ring.";
+  return "Even the dial tone is asleep.";
+}
+
 function MapPanel({ cells, r, selected, pick, layer }) {
   const node = useRef<HTMLDivElement>(null),
     map = useRef<L.Map>(null);
@@ -132,7 +162,10 @@ function MapPanel({ cells, r, selected, pick, layer }) {
           : color(p),
       })
         .bindTooltip(
-          pct(p) + " chance · " + r.maps[3][i].toFixed(1) + " expected",
+          outlook(p) + "<br>" + pct(p) + " chance · " +
+            r.maps[3][i].toFixed(1) + " expected" +
+            (layer ? "<br>" + (dif > 0 ? "+" : "") + dif.toFixed(2) + " vs. usual" : ""),
+          { className: "radar-tip" },
         )
         .on("click", (event) => pick(i, event.originalEvent.clientY))
         .addTo(group);
@@ -154,6 +187,7 @@ function Comparison({ record }) {
   const zone = score?.maps[slice];
   return (
     <section className="comparison" aria-label="Map comparison">
+      <div className="label">Battle of the forecasts</div>
       <h2>Current map vs. holidays + weather</h2>
       <p>
         Only days forecast by both models before midnight count. The current map
@@ -254,11 +288,20 @@ function Comparison({ record }) {
 
 function Score({ score }) {
   const [slice, set] = useState(0);
-  if (!score) return <p>Waiting for settled forecasts.</p>;
+  if (!score) return <p>The jury’s still out. Scores appear once city records are in.</p>;
   const zone = score.maps[slice];
   return (
     <section className="scores">
+      <div className="label">Track record · {score.period === "live" ? "Live calls" : "Historical replay"}</div>
       <h2>How wrong were we?</h2>
+      <div className="cloud-line">
+        <img src="/cloud.svg" alt="" />
+        <span>“{score.next[0][0] >= .5 ? "I’ll take a bow." : "In my defense, I’m a cloud."}”</span>
+      </div>
+      <p>
+        In the midnight showdown, we bet on the most common report type. We got it right <b>{pct(score.next[0][0])}</b> of the time.
+        Give us three guesses and we got it <b>{pct(score.next[0][1])}</b> of the time.
+      </p>
       <p>
         {score.first} – {score.last} · {score.n} calls ·{" "}
         {(score.coverage * 100).toFixed(2)}% mapped
@@ -284,12 +327,14 @@ function Score({ score }) {
         </tbody>
       </table>
       <p>
-        Logistic vs. most common ·{" "}
+        Logistic model vs. the game’s most common pick ·{" "}
         {((score.next[2][0] - score.next[0][0]) * 100).toFixed(1)} points for
         top 1, {((score.next[2][1] - score.next[0][1]) * 100).toFixed(1)} for
         top 3. Log loss difference{" "}
         {(score.next[2][2] - score.next[0][2]).toFixed(3)}.
       </p>
+      <h3>Did the radar earn its keep?</h3>
+      <p>We pit the learned map against a typical weekday. Brier scores the odds of a report. Count MAE tells you how many reports we missed by, on average. Lower wins for both.</p>
       <div className="switch">
         {score.maps.map((z, i) => (
           <button key={i} aria-pressed={slice === i} onClick={() => set(i)}>
@@ -325,6 +370,7 @@ function Score({ score }) {
         </p>
       )}
       <h3>When we said 30%, how often did it happen?</h3>
+      <p>Look for matching bars. If the green bar sticks out farther, reports rolled in more often than we predicted.</p>
       <div className="cal">
         {zone.metrics[1]?.[2].map(([a, b, n], i) => (
           <div key={i} title={n + " cell-days"}>
@@ -595,43 +641,49 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
         (live ? "Recorded call" : "Historical replay") +
         " • " +
         Math.round(mean.reduce((a, b) => a + b)) +
-        " Austin 311 reports forecast.";
+        " Austin 311 reports forecast. " + pct(chance[i]) + " chance in this " + title(compass) + " hexagon. " + outlook(chance[i]);
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 600;
     const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#193e36";
+    const cloud = new Image();
+    const skyline = new Image();
+    cloud.src = "/cloud.svg";
+    skyline.src = "/austin.svg";
+    await Promise.allSettled([cloud.decode(), skyline.decode(), document.fonts.ready]);
+    const ink = "#193e36", paper = "#fff9e8", gold = "#ffcd64";
+    function line(value: string, font: string, color: string, x: number, y: number, width = 980) {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.fillText(value, x, y, width);
+    }
+    ctx.fillStyle = paper;
     ctx.fillRect(0, 0, 1080, 600);
-    ctx.fillStyle = "#ffc674";
-    ctx.fillRect(0, 530, 1080, 70);
-    ctx.font = 'italic 800 80px "Barlow Condensed"';
-    ctx.fillText("Mostly Complainty", 54, 105);
-    ctx.fillStyle = "white";
-    ctx.font = "bold 34px sans-serif";
-    ctx.fillText(
-      (live ? "RECORDED CALL" : "HISTORICAL REPLAY") + "   /   " + fmt(r.date),
-      54,
-      180,
-    );
-    ctx.font = "bold 106px sans-serif";
-    ctx.fillText(mean.reduce((a, b) => a + b).toFixed(0) + " reports", 54, 325);
-    ctx.font = "32px sans-serif";
-    ctx.fillText(
-      "Expected citywide • Austin Transportation & Public Works",
-      54,
-      390,
-    );
-    ctx.fillText(
-      pct(chance[i]) +
-        " chance of a report in the selected " +
-        compass +
-        " cell",
-      54,
-      466,
-    );
-    ctx.fillStyle = "#193e36";
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText(url, 54, 575, 970);
+    line("Mostly Complainty", 'italic 800 74px "Barlow Condensed"', ink, 44, 82, 440);
+    line((live ? "RECORDED CALL" : "HISTORICAL REPLAY") + "  /  " + fmt(r.date),
+      "bold 25px monospace", "#9f381c", 46, 128, 610);
+    if (skyline.naturalWidth) ctx.drawImage(skyline, 505, 151, 575, 186);
+    if (cloud.naturalWidth) ctx.drawImage(cloud, 837, 16, 210, 156);
+    ctx.fillStyle = gold;
+    ctx.beginPath();
+    ctx.roundRect(510, 39, 323, 65, 24);
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    line(outlook(chance[i]), "bold italic 26px Georgia", ink, 671, 80, 298);
+    ctx.textAlign = "left";
+    line(Math.round(mean.reduce((a, b) => a + b)) + " reports",
+      '700 114px "Barlow Condensed"', ink, 42, 257, 490);
+    line("expected citywide", "bold italic 36px Georgia", ink, 47, 305);
+    ctx.fillStyle = ink;
+    ctx.fillRect(0, 337, 1080, 196);
+    line(pct(chance[i]), '700 130px "Barlow Condensed"', gold, 43, 477, 265);
+    line("chance of at least one 311 report", "bold 34px sans-serif", paper, 333, 409, 710);
+    line("in this " + title(compass) + " hexagon", "italic 36px Georgia", gold, 333, 456, 710);
+    line("Austin 311  •  Transportation & Public Works", "bold 23px sans-serif", paper, 45, 512);
+    line(url, "bold 22px monospace", ink, 44, 577, 992);
     const blob = await new Promise<Blob>((done) => canvas.toBlob(done));
     const files = [new File([blob], r.date + ".png", { type: "image/png" })];
     if (navigator.canShare?.({ files })) {
@@ -662,7 +714,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
         <div className="chart">
           <div className="maptools">
             <h2>
-              <Icon name="map" /> Forecast map
+              <Icon name="map" /> 311 radar
             </h2>
             <label className="opacity">
               Opacity
@@ -737,13 +789,22 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
               </span>
             ))}
           </div>
+          <div className="radar-key">
+            {layer
+              ? "Spot a change in the weather. Colors show expected reports above or below the usual weekday count."
+              : "Pick a hexagon for the local forecast. Warmer colors mean higher odds of at least one 311 report."}
+          </div>
         </div>
         <aside>
           <div className="label">
             <Icon name="pin" />
-            Selected area
+            Local outlook
           </div>
           <h2>{title(compass)}</h2>
+          <div className="cloud-line">
+            <img src="/cloud.svg" alt="" />
+            <span>{outlook(chance[i])}</span>
+          </div>
           <div className="prob">
             <div className="big">{pct(chance[i])}</div>
             <strong>chance of at least one report</strong>
@@ -767,7 +828,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
           {areaTypes}
           <p>{recent}</p>
           <div className="jump" role="group" aria-label="Forecast highlights">
-            <div className="label">Explore the forecast</div>
+            <div className="label">Take the scenic route</div>
             {highlights.map(({ cell, icon, label, detail }) =>
               cell == null ? null : (
                 <button
@@ -802,11 +863,11 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
       <div className="columns">
         <section>
           <div className="label">Citywide · First report after midnight</div>
-          <h2>What’s next?</h2>
+          <h2>The midnight showdown</h2>
           {!show ? (
             <>
               <p>
-                Which category will come in first? Pick one or reveal the odds.
+                Can you beat the forecast? Guess which kind of report lands first after midnight.
               </p>
               <select
                 aria-label="Your guess"
@@ -824,7 +885,15 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
             </>
           ) : (
             <>
-              {guess && <p>Your pick · {guess}</p>}
+              {guess && (
+                <p role="status">
+                  {r.actual != null && <strong>{guess === cats[r.actual]
+                    ? (rank(p)[0] === r.actual ? "You both nailed it!" : "You beat the forecast!")
+                    : (rank(p)[0] === r.actual ? "The forecast wins this round." : "A swing and a miss for both of you.")}</strong>}
+                  <br />Your pick · {guess}
+                  <br />Forecast pick · {cats[rank(p)[0]]}
+                </p>
+              )}
               <CategoryOdds
                 cats={cats}
                 probabilities={p}
@@ -853,7 +922,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
           <div className="label">
             {live ? "Recorded forecast" : "Simulated issue"}
           </div>
-          <h2>Station log</h2>
+          <h2>Behind the cloud</h2>
           <p>
             Issued {time(r.issued)}
             <br />
@@ -1039,15 +1108,15 @@ function App() {
           <div className="label">
             Austin 311 · Transportation &amp; Public Works
           </div>
-          <h1>Austin’s 311 forecast</h1>
+          <h1>Cloudy with a chance of <em>potholes.</em></h1>
+          <Forecaster date={d} />
           <p>
-            Each day we predict where 311 reports will come from and which
-            type will arrive first. We check both against city records.
+            Where will Austin’s 311 reports roll in? Which type will land first? We check both against city records.
           </p>
           {call && call.date === d && (
             <p>
               <b>{Math.round(call.maps[3].reduce((a, b) => a + b, 0))} reports</b>{" "}
-              expected citywide on {fmt(d)}. <br />Pick a hexagon to see local odds.
+              expected citywide on {fmt(d)}.
             </p>
           )}
         </div>
@@ -1146,7 +1215,7 @@ function App() {
               />
               <section>
                 <h2>{live ? "Live" : "Replay"} archive</h2>
-                <p>Next request · newest first</p>
+                <p>Every midnight guess, including the faceplants. Pick a date to revisit the forecast.</p>
                 <div className="archive">
                   {days
                     .map((row, i) => {
