@@ -1,5 +1,8 @@
 {
   "framework": "vite",
+  "rewrites": [
+    { "source": "/behind-the-cloud", "destination": "/index.html" }
+  ],
   "functions": {
     "api/live.py": {
       "maxDuration": 300,
