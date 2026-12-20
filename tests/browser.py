@@ -9,6 +9,8 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(sys.argv[1] + "/?view=replay", wait_until="domcontentloaded")
         page.wait_for_selector(".big", timeout=16000)
+        assert page.locator(".accuracy strong").all_text_contents() == ["27%", "0.49"]
+        assert "2026 replay" in page.locator(".accuracy").text_content()
         page.get_by_label("Theme").select_option("light")
         for option in page.locator(".theme option").all():
             assert option.evaluate(
@@ -21,6 +23,11 @@ with sync_playwright() as p:
         page.wait_for_timeout(1700)
         page.screenshot(path=f"/tmp/austin{w}.png")
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
+        total = page.locator(".daily-total strong")
+        assert total.inner_text().isdigit()
+        assert page.locator(".scrub strong").inner_text().strip() in page.locator(".daily-total").inner_text()
+        radar = page.locator(".viewport").bounding_box()
+        assert radar["y"] + 120 <= (844 if w == 390 else 768)
         opacity = page.get_by_role("slider", name="Honeycomb opacity")
         assert opacity.input_value() == "42"
         cell = page.locator(".selected-cell")
@@ -76,6 +83,15 @@ with sync_playwright() as p:
             assert expected + " expected" in button.inner_text()
             assert usual + " usual" in button.inner_text()
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
+        archive = page.locator(".archive")
+        assert archive.locator("button b").count() == 40
+        archive.get_by_text("Show earlier dates", exact=False).click()
+        assert archive.locator("button b").count() == 140
+        earlier = archive.locator("button b").last
+        earlier_date = earlier.inner_text()
+        earlier.click()
+        page.wait_for_url("**date=" + earlier_date)
+        page.locator(".trend span").first.wait_for()
         page.get_by_label("Previous day").click()
         page.get_by_label("Your guess").wait_for()
         assert opacity.input_value() == "65"
@@ -94,6 +110,7 @@ with sync_playwright() as p:
     page.goto(sys.argv[1] + "/?view=live")
     page.get_by_text("Stale feed", exact=False).wait_for()
     page.get_by_text("Awaiting the first recorded call").wait_for()
+    assert "Live accuracy will appear" in page.locator(".accuracy").inner_text()
     print("Stale and empty states passed")
 
     settled, pending = [
@@ -172,6 +189,10 @@ with sync_playwright() as p:
     count = mobile.locator(".twins div:last-child b").inner_text()
     assert actual.inner_text().startswith(f"Actual: {count} report")
     mobile.screenshot(path="/tmp/austin-touch.png")
+    assert preview.bounding_box()["y"] + preview.bounding_box()["height"] <= 844
+    mobile.get_by_label("Close area forecast").tap()
+    mobile.locator(".viewport").evaluate("el => el.scrollIntoView({block:'center'})")
+    map_top = round(mobile.locator(".viewport").bounding_box()["y"])
     mobile.touchscreen.tap(140, map_top + 60)
     assert preview.bounding_box()["y"] > map_top + 60
     types = mobile.locator("aside .area-types").inner_text()
@@ -180,11 +201,14 @@ with sync_playwright() as p:
     mobile.get_by_label("Close area forecast").tap()
     assert not preview.is_visible()
     mobile.set_viewport_size({"width": 390, "height": 568})
+    mobile.locator(".viewport").evaluate("el => el.scrollIntoView({block:'center'})")
+    map_top = round(mobile.locator(".viewport").bounding_box()["y"])
+    before = mobile.evaluate("scrollY")
     mobile.touchscreen.tap(165, map_top + 40)
     preview.wait_for()
     box = preview.bounding_box()
     assert box["y"] + box["height"] <= 568
-    assert mobile.evaluate("scrollY") == 0
+    assert mobile.evaluate("scrollY") == before
     def mock_counts(route):
         response = route.fetch()
         row = response.json()
@@ -200,6 +224,7 @@ with sync_playwright() as p:
     for count in (0, 1, None):
         mobile.reload(wait_until="domcontentloaded")
         mobile.wait_for_selector(".selected-cell")
+        mobile.locator(".viewport").evaluate("el => el.scrollIntoView({block:'center'})")
         mobile.touchscreen.tap(165, map_top + 40)
         preview.wait_for(timeout=5000)
         assert preview.locator(".area-types em").all_text_contents() == ["52%", "21%", "12%"]

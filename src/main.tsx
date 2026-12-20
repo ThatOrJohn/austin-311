@@ -6,6 +6,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800-italic.css";
 import "./style.css";
+import { Rumble } from "./Rumble";
 
 const pct = (v: number) =>
   v > 0 && v < 0.005
@@ -55,6 +56,11 @@ const quips = [
   "I’m just here to report a low-hanging cloud.",
   "My other job is shading parked cars.",
   "I’ve seen smoother roads on the moon.",
+  "I’ve been over I-35 for years. So have you.",
+  "I saw a turn signal on MoPac. Make a wish.",
+  "My rent went up. I’m moving to the stratosphere.",
+  "I’m on the list for a table. At a picnic table.",
+  "The cones on South Lamar have tenure.",
   "I put the “ugh” in rush hour.",
   "I tried to call 311. All I got was thunder.",
 ];
@@ -66,7 +72,7 @@ function Forecaster({ date }) {
     <button className="forecaster" onClick={() => cycle(offset + 1)}
       aria-label="Another wisecrack from the forecast cloud">
       <span aria-live="polite">{quips[(day + offset) % quips.length]}</span>
-      <img src="/cloud.svg" alt="" />
+      <img src="/cloud.svg" width="140" height="104" alt="" />
     </button>
   );
 }
@@ -115,6 +121,7 @@ function MapPanel({ cells, r, selected, pick, layer }) {
   useEffect(() => {
     const m = L.map(node.current!, {
       scrollWheelZoom: false,
+      fadeAnimation: false,
       zoomSnap: 0.25,
       minZoom: 9,
       maxZoom: 15,
@@ -320,16 +327,39 @@ function Comparison({ record }) {
   );
 }
 
+function Accuracy({ score }) {
+  const live = score.period === "live";
+  const miss = score.maps[0].metrics[1][1];
+  return (
+    <section className="accuracy" aria-label="Forecast accuracy">
+      <div>
+        <span className="label">
+          {live ? "Live" : score.period + " replay"} · {score.n} {score.n === 1 ? "day" : "days"}
+        </span>
+        <a href="#accuracy-details">Full results ↓</a>
+      </div>
+      <div>
+        <strong>{pct(score.next[0][0])}</strong>
+        <span>of days we got the first report type right</span>
+      </div>
+      <div>
+        <strong>{miss.toFixed(2)}</strong>
+        <span>reports off per hexagon per day, on average</span>
+      </div>
+    </section>
+  );
+}
+
 function Score({ score }) {
   const [slice, set] = useState(0);
   if (!score) return <p>The jury’s still out. Scores appear once city records are in.</p>;
   const zone = score.maps[slice];
   return (
-    <section className="scores">
+    <section className="scores" id="accuracy-details">
       <div className="label">Track record · {score.period === "live" ? "Live calls" : "Historical replay"}</div>
       <h2>How wrong were we?</h2>
       <div className="cloud-line">
-        <img src="/cloud.svg" alt="" />
+        <img src="/cloud.svg" width="140" height="104" alt="" />
         <span>“{score.next[0][0] >= .5 ? "I’ll take a bow." : "In my defense, I’m a cloud."}”</span>
       </div>
       <p>
@@ -543,7 +573,15 @@ function CategoryOdds({ cats, probabilities, guess, actual }) {
     </div>
   );
 }
-function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
+const landmarks = [
+  ["Capitol",30.2747,-97.7404],["UT Tower",30.2862,-97.7394],
+  ["Zilker Park",30.267,-97.773],["Mueller",30.298,-97.705],
+  ["The Domain",30.402,-97.726],["Barton Springs",30.264,-97.771],
+  ["South Congress",30.249,-97.75],["East 6th",30.263,-97.727],
+  ["Airport",30.202,-97.667],["Q2 Stadium",30.388,-97.719],
+  ["Southpark Meadows",30.162,-97.792],["Lakeline",30.47,-97.796],
+] as const;
+function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) {
   const [opacity, setOpacity] = useState(() => {
     const saved = Number(localStorage.getItem("hexOpacity") ?? 42);
     return saved >= 0 && saved <= 100 ? saved : 42;
@@ -595,6 +633,21 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
       : ((lat > 30.29 ? "north" : lat < 30.24 ? "south" : "") +
           (lon < -97.77 ? "west" : lon > -97.72 ? "east" : "") || "central") +
         " Austin";
+  const spots = React.useMemo(() => landmarks.map(([name,y,x]) => ({
+    name, index: rank(cells.map(([lat,lon])=>-((lat-y)**2+0.75*(lon-x)**2)))[0]
+  })), [cells]);
+  const [pins,setPins] = useState<Record<string,string>>(()=>JSON.parse(localStorage.getItem("radarPins")||"{}"));
+  const id=cells[i][3];
+  const place = pins[id] || spots.filter(s=>s.index===i).map(s=>s.name).join(" / ");
+  const [naming,setNaming]=useState(false);
+  function pin(name?:string){
+    const next={...pins};
+    if(name) next[id]=name;
+    else delete next[id];
+    setPins(next);
+    localStorage.setItem("radarPins",JSON.stringify(next));
+    setNaming(false);
+  }
   const actualCount = r.counts?.[i];
   const areaTypes = <AreaTypes forecast={r} cell={i} cats={cats} />;
   const p = r.next[0],
@@ -603,6 +656,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
       .reverse()
       .find((d) => d.actual != null);
   const [recent, setRecent] = useState("");
+  const [historyRows,setRows]=useState<any[]>([]);
   useEffect(() => {
     let valid = true;
     const prior = days
@@ -610,29 +664,19 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
       .filter((d) => d.actual != null)
       .slice(-7);
     Promise.all(
-      prior.map((d) => (live ? d : get("/replay/" + d.date + ".json"))),
+      prior.map((d) => live ? d : recentDays[d.date] ?? get("/replay/" + d.date + ".json")),
     )
       .then((rows) => {
-        if (valid)
-          setRecent(
-            rows.length
-              ? (
-                  rows.reduce(
-                    (a, d) => a + Math.abs(d.maps[3][i] - d.counts[i]),
-                    0,
-                  ) / rows.length
-                ).toFixed(2) +
-                  " reports off on average over " +
-                  rows.length +
-                  " days"
-              : "No recent scores",
-          );
+        if (!valid) return;
+        setRows(rows.filter(d=>d.counts));
       })
       .catch(() => setRecent("Recent scores unavailable"));
     return () => {
       valid = false;
     };
-  }, [i, r]);
+  }, [r]);
+  const peak=Math.max(1,...historyRows.map(d=>d.counts[i]));
+  const errorMean=historyRows.length && (historyRows.reduce((sum,d)=>sum+Math.abs(d.maps[3][i]-d.counts[i]),0)/historyRows.length).toFixed(2);
   const viewport = useRef<HTMLDivElement>(null);
   const [previewPosition, setPreviewPosition] =
     useState<React.CSSProperties | null>(null);
@@ -643,14 +687,16 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
       const top = Math.max(0, rect.top);
       const bottom = Math.min(window.innerHeight, rect.bottom);
       const above = tapY > (top + bottom) / 2;
-      setPreviewPosition(
-        above
-          ? { top: top - rect.top + 8 }
-          : { bottom: Math.max(22, rect.bottom - bottom + 8) },
-      );
+      const offset = Math.max(22, rect.bottom - bottom + 8);
+      setPreviewPosition({
+        maxHeight: Math.max(0, rect.bottom - offset - top - 8),
+        ...(above ? { top: top - rect.top + 8 } : { bottom: offset }),
+      });
     } else {
       setPreviewPosition(null);
     }
+    setNaming(false);
+    params.delete("cell");
     localStorage.setItem("cell", cells[j][3]);
     pick(j);
   }
@@ -781,7 +827,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
             {previewPosition !== null && (
               <div className="forecast-preview" style={previewPosition}>
                 <div role="status">
-                  <strong>{title(compass)}</strong>
+                  <strong>{place || title(compass)}</strong>
                   <div>
                     <b>{pct(chance[i])}</b> chance of a report
                   </div>
@@ -805,6 +851,24 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
               </div>
             )}
             <span className="gesture">Use two fingers to move the map</span>
+          </div>
+          <div className="places">
+            <select aria-label="Jump to an Austin landmark" value="" onChange={e=>choose(+e.target.value)}>
+              <option value="" disabled>Jump to a landmark…</option>
+              {spots.map(s=><option key={s.name} value={s.index}>{s.name}</option>)}
+            </select>
+            {naming?<form onSubmit={e=>{
+              e.preventDefault();
+              const name=String(new FormData(e.currentTarget).get("name")).trim();
+              if(name)pin(name);
+            }}>
+              <input autoFocus aria-label="Place nickname" name="name" placeholder="Home, work…" maxLength={24} required pattern=".*\S.*"/>
+              <button>Save</button><button type="button" onClick={()=>setNaming(false)}>Cancel</button>
+            </form>:<button onClick={()=>pins[id]?pin():setNaming(true)}>{pins[id]?"★ Unpin":"☆ Pin this area"}</button>}
+            {Object.entries(pins).map(([key,name])=>{
+              const j=cells.findIndex(c=>c[3]===key);
+              return j>=0 && <button key={key} aria-pressed={i===j} onClick={()=>choose(j)}>{name} · {pct(chance[j])}</button>;
+            })}
           </div>
           <div className="legend">
             {(layer
@@ -834,9 +898,10 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
             <Icon name="pin" />
             Local outlook
           </div>
-          <h2>{title(compass)}</h2>
+          <h2>{place || title(compass)}</h2>
+          {place && <small>Surrounding hexagon · {title(compass)}</small>}
           <div className="cloud-line">
-            <img src="/cloud.svg" alt="" />
+            <img src="/cloud.svg" width="140" height="104" alt="" />
             <span>{outlook(chance[i])}</span>
           </div>
           <div className="prob">
@@ -860,7 +925,13 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
             )}
           </div>
           {areaTypes}
-          <p>{recent}</p>
+          {historyRows.length ? <div className="trend">
+            <div className="label">Last {historyRows.length} settled {historyRows.length===1?"day":"days"} · {historyRows.reduce((a,d)=>a+d.counts[i],0)} reports</div>
+            <div>{historyRows.map(d=><span key={d.date} title={fmt(d.date)}>
+              {d.counts[i]}<i style={{height:2+24*d.counts[i]/peak}}/>{fmt(d.date).split(",")[1]}
+            </span>)}</div>
+            <small>Forecast off by {errorMean} reports on average</small>
+          </div>:<p>{recent||"No recent scores"}</p>}
           <div className="jump" role="group" aria-label="Forecast highlights">
             <div className="label">Take the scenic route</div>
             {highlights.map(({ cell, icon, label, detail }) =>
@@ -948,7 +1019,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef }) {
             <p>
               Last settled · {prev.date}
               <br />
-              Called {cats[rank(prev.next[0])[0]]} · Got {cats[prev.actual]}
+              Called {cats[prev.top ?? rank(prev.next[0])[0]]} · Got {cats[prev.actual]}
             </p>
           )}
         </section>
@@ -1043,6 +1114,7 @@ function Theme() {
   );
 }
 function App() {
+  const [archiveSize, showMore] = useState(40);
   const [live, mode] = useState(params.get("view") === "live"),
     [data, load] = useState<any>(),
     [idx, setIdx] = useState(-1),
@@ -1050,13 +1122,12 @@ function App() {
     [err, error] = useState(false);
   useEffect(() => {
     Promise.all([
-      get("/replay/index.json"),
-      get("/replay/scores.json"),
+      get("/replay/dashboard.json"),
       get("/api/live").catch(() => ({ days: [], scores: [], error: true })),
     ])
-      .then(([a, b, c]) => {
+      .then(([a, c]) => {
         if (!params.has("view") && c.days.length) mode(true);
-        load({ ...a, scores: b, live: c });
+        load({ ...a, live: c });
       })
       .catch(() => error(true));
   }, []);
@@ -1093,7 +1164,10 @@ function App() {
       setIdx(days.findIndex((v) => v.date === params.get("date")));
   }, [data]);
   const feed = data?.live,
-    scores = live ? feed?.scores : data?.scores;
+    scores = live ? feed?.scores : data?.scores,
+    score = scores?.find(
+      (v) => v.period === (live ? "live" : d?.slice(0, 4)),
+    );
   const stale =
     feed?.sync &&
     (Date.now() / 1000 - feed.sync > 86400 ||
@@ -1144,18 +1218,20 @@ function App() {
           </div>
           <h1>Cloudy with a chance of <em>potholes.</em></h1>
           <Forecaster date={d} />
-          <p>
-            Where will Austin’s 311 reports roll in? Which type will land first? We check both against city records.
-          </p>
-          {call && call.date === d && (
-            <p>
-              <b>{Math.round(call.maps[3].reduce((a, b) => a + b, 0))} reports</b>{" "}
-              expected citywide on {fmt(d)}.
-            </p>
-          )}
+          <div className="daily-total" aria-live="polite">
+            {call && call.date === d ? (
+              <>
+                <strong>{Math.round(call.maps[3].reduce((a, b) => a + b, 0))}</strong>
+                <span>311 reports expected citywide
+                  <small>{live ? "Live forecast" : "Historical replay"} · {fmt(d)}</small>
+                </span>
+              </>
+            ) : data && !d ? "Waiting for the first forecast" : null}
+          </div>
         </div>
       </div>
       <main>
+        <Rumble format={fmt} />
         <nav>
           <div className="switch">
             {["Historical replay", "Live calls"].map((s, i) => (
@@ -1210,12 +1286,15 @@ function App() {
           <>
             {d ? (
               <>
-                {call && call.date === d && (
+                {!call || call.date !== d ? (
+                  <div className="radar-loading" role="status">Loading the radar…</div>
+                ) : (
                   <Board
                     key={d}
                     {...{
                       r: call,
                       cats: data.cats,
+                      recentDays: data.recentDays,
                       cells: data.cells,
                       days,
                       idx: n,
@@ -1237,23 +1316,27 @@ function App() {
               </section>
             )}
             <div id="record">
+              {score ? (
+                <Accuracy score={score} />
+              ) : live && feed && !feed.error ? (
+                <p className="accuracy">Live accuracy will appear once the city’s records are in.</p>
+              ) : null}
               {live && feed.comparison && (
                 <Comparison record={feed.comparison} />
               )}
             </div>
             <div className="columns">
-              <Score
-                score={scores?.find(
-                  (v) => v.period === (live ? "live" : d?.slice(0, 4)),
-                )}
-              />
+              <Score score={score} />
               <section>
                 <h2>{live ? "Live" : "Replay"} archive</h2>
                 <p>Every midnight guess, including the faceplants. Pick a date to revisit the forecast.</p>
                 <div className="archive">
                   {days
-                    .map((row, i) => {
-                      let c = rank(row.next[0])[0];
+                    .slice(-archiveSize)
+                    .reverse()
+                    .map((row, offset) => {
+                      const i = last - offset;
+                      const c = row.top ?? rank(row.next[0])[0];
                       return (
                         <button
                           key={row.date}
@@ -1275,8 +1358,12 @@ function App() {
                           </strong>
                         </button>
                       );
-                    })
-                    .reverse()}
+                    })}
+                  {days.length > archiveSize && (
+                    <button onClick={() => showMore(archiveSize + 100)}>
+                      Show earlier dates ↓
+                    </button>
+                  )}
                 </div>
                 <p>
                   <a download href={live ? "/api/live" : "/forecasts.json.gz"}>

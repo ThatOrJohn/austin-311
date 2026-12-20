@@ -4,6 +4,18 @@
 
 Two daily bets on incoming Transportation and Public Works reports. Forecasts describe reporting activity. They cannot establish a violation, the state of infrastructure, a neighborhood's temperament or a repair. Map cells are H3 resolution 7. No addresses appear in public outputs.
 
+## Daily game and radar
+
+Open `/?game=rumble` to play Grumble Rumble. Each Austin calendar day seeds five pairs from the historical replay. The goal is to pick the day with more citywide reports. Each card shows the rounded forecast and the most reported category with its observed count as a clue. The cloud always picks the higher forecast. The deck excludes ties in either measure and uses each date at most once per game. The build generates `public/replay/deck.json` from the same aggregate archive as the dashboard.
+
+The landmark menu selects the closest grid center. Counts and probabilities apply to the entire hexagon. The recent chart uses up to seven earlier settled dates in the selected live or replay series. Game answers, streak history and named pins stay in browser storage. A shared forecast identifies a hexagon without sharing its nickname.
+
+## Dashboard performance
+
+The build derives `public/replay/dashboard.json` from the public archive. It combines the map grid, scores, top predictions and outcomes, and seven days of counts and expected values for the default replay chart. The full archive and per-date downloads remain available. The archive initially renders 40 dates and adds up to 100 at a time.
+
+To measure the production build, run the preview below and use Chrome Lighthouse on the root URL. Compare the median of three mobile Performance runs with the same live snapshot and throttling. Map tile latency can vary. If the initial Leaflet center or zoom changes, update the two visible tile preloads in `index.html`.
+
 ## Walkthroughs
 
 - [Architecture and data flow](docs/architecture.md) follows a request from the City feed through replay, live publication, settlement and the dashboard.
@@ -30,9 +42,10 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python replay.py
 .venv/bin/python -m pytest -q
 .venv/bin/python -m playwright install chromium
 .venv/bin/python tests/browser.py http://127.0.0.1:4173
+.venv/bin/python tests/rumble.py http://127.0.0.1:4173
 ```
 
-Run the last line while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
+Run the last two lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
 
 ```sh
 .venv/bin/python pipeline.py run

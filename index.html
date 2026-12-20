@@ -1,1 +1,46 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mostly Complainty • Austin 311 Forecast</title><meta name="description" content="We predict where Austin 311 will receive Transportation and Public Works reports each day and which type will arrive first. See how the forecasts compare with actual requests."></head><body style="margin:0"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" />
+    <link rel="preload" as="fetch" href="/replay/dashboard.json" crossorigin />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2"
+      crossorigin
+    />
+    <!-- These two tiles straddle the initial map center at zoom 11. -->
+    <link
+      rel="preload"
+      as="image"
+      href="https://tile.openstreetmap.org/11/467/842.png"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="https://tile.openstreetmap.org/11/468/842.png"
+      fetchpriority="high"
+    />
+    <link rel="icon" href="/cloud.svg" />
+    <title>Mostly Complainty • Austin 311 Forecast</title>
+    <meta
+      name="description"
+      content="We predict where Austin 311 will receive Transportation and Public Works reports each day and which type will arrive first. See how the forecasts compare with actual requests."
+    />
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

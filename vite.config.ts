@@ -14,6 +14,23 @@ export default defineConfig({
   plugins: [
     {
       name: "local-station",
+      transformIndexHtml() {
+        const { days } = JSON.parse(
+          readFileSync("public/replay/dashboard.json", "utf8"),
+        );
+        return [
+          {
+            tag: "link",
+            attrs: {
+              rel: "preload",
+              as: "fetch",
+              crossorigin: "anonymous",
+              href: "/replay/" + days.at(-1).date + ".json",
+            },
+            injectTo: "head-prepend" as const,
+          },
+        ];
+      },
       configureServer: station,
       configurePreviewServer: station,
     },
