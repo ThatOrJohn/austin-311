@@ -1,0 +1,567 @@
+{
+ "source": "City of Austin, Geospatial Services \u2013 Data Development: Neighborhood Planning Areas",
+ "url": "https://services.arcgis.com/0L95CJ0VTaxqcmED/ArcGIS/rest/services/PLANNINGCADASTRE_neighborhood_planning_areas/FeatureServer/0",
+ "neighborhoods": {
+  "Allandale": {
+   "km2": 5.34,
+   "cells": {
+    "87489e359ffffff": 0.2789,
+    "87489e358ffffff": 0.2563,
+    "87489e35bffffff": 0.2451,
+    "87489e35dffffff": 0.2,
+    "87489e266ffffff": 0.0197
+   }
+  },
+  "Barton Hills": {
+   "km2": 7.28,
+   "cells": {
+    "87489e363ffffff": 0.5124,
+    "87489e344ffffff": 0.188,
+    "87489e345ffffff": 0.157,
+    "87489e340ffffff": 0.1012,
+    "87489e361ffffff": 0.0351,
+    "87489e360ffffff": 0.0062
+   }
+  },
+  "Bouldin Creek": {
+   "km2": 2.68,
+   "cells": {
+    "87489e346ffffff": 0.4101,
+    "87489e344ffffff": 0.309,
+    "87489e371ffffff": 0.2809
+   }
+  },
+  "Brentwood": {
+   "km2": 3.64,
+   "cells": {
+    "87489e358ffffff": 0.8264,
+    "87489e35cffffff": 0.1198,
+    "87489e35affffff": 0.0289,
+    "87489e35bffffff": 0.0248
+   }
+  },
+  "Central East Austin": {
+   "km2": 2.2,
+   "cells": {
+    "87489e355ffffff": 0.9932,
+    "87489e346ffffff": 0.0068
+   }
+  },
+  "Chestnut": {
+   "km2": 0.63,
+   "cells": {
+    "87489e355ffffff": 0.9048,
+    "87489e350ffffff": 0.0952
+   }
+  },
+  "Coronado Hills": {
+   "km2": 1.23,
+   "cells": {
+    "87489e22dffffff": 1.0
+   }
+  },
+  "Crestview": {
+   "km2": 2.3,
+   "cells": {
+    "87489e35bffffff": 0.6078,
+    "87489e35affffff": 0.3268,
+    "87489e358ffffff": 0.0654
+   }
+  },
+  "Dawson": {
+   "km2": 1.11,
+   "cells": {
+    "87489e362ffffff": 0.5676,
+    "87489e371ffffff": 0.4324
+   }
+  },
+  "Downtown": {
+   "km2": 3.93,
+   "cells": {
+    "87489e346ffffff": 0.5632,
+    "87489e342ffffff": 0.3793,
+    "87489e355ffffff": 0.0498,
+    "87489e340ffffff": 0.0077
+   }
+  },
+  "East Cesar Chavez": {
+   "km2": 1.53,
+   "cells": {
+    "87489e373ffffff": 0.451,
+    "87489e346ffffff": 0.3333,
+    "87489e355ffffff": 0.2157
+   }
+  },
+  "East Congress": {
+   "km2": 2.83,
+   "cells": {
+    "87489e375ffffff": 0.5479,
+    "87489e366ffffff": 0.3404,
+    "87489eadbffffff": 0.0798,
+    "87489e362ffffff": 0.0319
+   }
+  },
+  "East Oak Hill": {
+   "km2": 17.47,
+   "cells": {
+    "874898d92ffffff": 0.2627,
+    "87489e36cffffff": 0.2481,
+    "87489e361ffffff": 0.1869,
+    "874898d93ffffff": 0.112,
+    "87489e36effffff": 0.0973,
+    "87489e368ffffff": 0.0749,
+    "87489e365ffffff": 0.0112,
+    "874898d90ffffff": 0.006,
+    "87489e36dffffff": 0.0009
+   }
+  },
+  "Franklin Park": {
+   "km2": 4.88,
+   "cells": {
+    "87489eadbffffff": 0.5586,
+    "87489e374ffffff": 0.216,
+    "87489e375ffffff": 0.2037,
+    "87489eadaffffff": 0.0216
+   }
+  },
+  "Galindo": {
+   "km2": 1.53,
+   "cells": {
+    "87489e362ffffff": 0.7353,
+    "87489e344ffffff": 0.1667,
+    "87489e371ffffff": 0.098
+   }
+  },
+  "Garrison Park": {
+   "km2": 4.38,
+   "cells": {
+    "87489e364ffffff": 0.3711,
+    "87489e360ffffff": 0.2955,
+    "87489e366ffffff": 0.1684,
+    "87489e365ffffff": 0.1649
+   }
+  },
+  "Gateway": {
+   "km2": 1.66,
+   "cells": {
+    "87489e262ffffff": 0.8818,
+    "87489e275ffffff": 0.1182
+   }
+  },
+  "Georgian Acres": {
+   "km2": 2.39,
+   "cells": {
+    "87489e35affffff": 0.4277,
+    "87489e229ffffff": 0.3145,
+    "87489e274ffffff": 0.2579
+   }
+  },
+  "Govalle": {
+   "km2": 3.58,
+   "cells": {
+    "87489e354ffffff": 0.8235,
+    "87489e350ffffff": 0.1218,
+    "87489e355ffffff": 0.0504,
+    "87489e373ffffff": 0.0042
+   }
+  },
+  "Hancock": {
+   "km2": 1.94,
+   "cells": {
+    "87489e351ffffff": 0.8605,
+    "87489e342ffffff": 0.0775,
+    "87489e35cffffff": 0.062
+   }
+  },
+  "Heritage Hills": {
+   "km2": 3.05,
+   "cells": {
+    "87489e229ffffff": 0.8374,
+    "87489e22dffffff": 0.0887,
+    "87489e35affffff": 0.0739
+   }
+  },
+  "Highland": {
+   "km2": 2.99,
+   "cells": {
+    "87489e35affffff": 0.593,
+    "87489e35effffff": 0.3166,
+    "87489e358ffffff": 0.0905
+   }
+  },
+  "Holly": {
+   "km2": 1.63,
+   "cells": {
+    "87489e373ffffff": 0.7222,
+    "87489e355ffffff": 0.1667,
+    "87489e354ffffff": 0.1111
+   }
+  },
+  "Hyde Park": {
+   "km2": 1.7,
+   "cells": {
+    "87489e35cffffff": 0.6903,
+    "87489e35effffff": 0.292,
+    "87489e351ffffff": 0.0177
+   }
+  },
+  "Johnston Terrace": {
+   "km2": 2.2,
+   "cells": {
+    "87489e356ffffff": 0.5342,
+    "87489e354ffffff": 0.4041,
+    "87489e309ffffff": 0.0616
+   }
+  },
+  "MLK": {
+   "km2": 3.52,
+   "cells": {
+    "87489e350ffffff": 0.7479,
+    "87489e353ffffff": 0.1282,
+    "87489e352ffffff": 0.1068,
+    "87489e354ffffff": 0.0085,
+    "87489e351ffffff": 0.0085
+   }
+  },
+  "MLK-183": {
+   "km2": 7.58,
+   "cells": {
+    "87489e352ffffff": 0.3611,
+    "87489e356ffffff": 0.3135,
+    "87489e350ffffff": 0.1349,
+    "87489e225ffffff": 0.0714,
+    "87489e221ffffff": 0.0655,
+    "87489e354ffffff": 0.0317,
+    "87489e22cffffff": 0.0218
+   }
+  },
+  "McKinney": {
+   "km2": 6.09,
+   "cells": {
+    "87489e374ffffff": 0.6099,
+    "87489e376ffffff": 0.1333,
+    "87489e375ffffff": 0.1235,
+    "87489eadaffffff": 0.0691,
+    "87489e370ffffff": 0.0642
+   }
+  },
+  "Montopolis": {
+   "km2": 5.09,
+   "cells": {
+    "87489e372ffffff": 0.5799,
+    "87489e30dffffff": 0.1746,
+    "87489e376ffffff": 0.1568,
+    "87489e309ffffff": 0.0888
+   }
+  },
+  "Mueller (RMMA)": {
+   "km2": 2.65,
+   "cells": {
+    "87489e353ffffff": 0.5852,
+    "87489e351ffffff": 0.2557,
+    "87489e350ffffff": 0.0966,
+    "87489e35effffff": 0.0625
+   }
+  },
+  "North Austin Civic Association": {
+   "km2": 7.0,
+   "cells": {
+    "87489e274ffffff": 0.572,
+    "87489e270ffffff": 0.2667,
+    "87489e275ffffff": 0.0817,
+    "87489e276ffffff": 0.0624,
+    "87489e35affffff": 0.0151,
+    "87489e35bffffff": 0.0022
+   }
+  },
+  "North Burnet": {
+   "km2": 7.31,
+   "cells": {
+    "87489e271ffffff": 0.4198,
+    "87489e275ffffff": 0.3827,
+    "87489e270ffffff": 0.1152,
+    "87489e273ffffff": 0.0823
+   }
+  },
+  "North Lamar": {
+   "km2": 2.2,
+   "cells": {
+    "87489e276ffffff": 0.8219,
+    "87489e274ffffff": 0.137,
+    "87489e229ffffff": 0.0411
+   }
+  },
+  "North Loop": {
+   "km2": 2.21,
+   "cells": {
+    "87489e35effffff": 0.8776,
+    "87489e358ffffff": 0.0884,
+    "87489e351ffffff": 0.0272,
+    "87489e35cffffff": 0.0068
+   }
+  },
+  "North Shoal Creek": {
+   "km2": 2.33,
+   "cells": {
+    "87489e275ffffff": 0.4258,
+    "87489e35bffffff": 0.4,
+    "87489e266ffffff": 0.1742
+   }
+  },
+  "North University": {
+   "km2": 0.75,
+   "cells": {
+    "87489e342ffffff": 0.54,
+    "87489e35cffffff": 0.46
+   }
+  },
+  "Old Enfield": {
+   "km2": 0.77,
+   "cells": {
+    "87489e342ffffff": 0.4706,
+    "87489e340ffffff": 0.3333,
+    "87489e343ffffff": 0.1961
+   }
+  },
+  "Old West Austin": {
+   "km2": 2.06,
+   "cells": {
+    "87489e340ffffff": 0.9635,
+    "87489e346ffffff": 0.0292,
+    "87489e342ffffff": 0.0073
+   }
+  },
+  "Parker Lane": {
+   "km2": 4.03,
+   "cells": {
+    "87489e370ffffff": 0.6978,
+    "87489e375ffffff": 0.1754,
+    "87489e371ffffff": 0.0746,
+    "87489e376ffffff": 0.0522
+   }
+  },
+  "Pecan Springs-Springdale": {
+   "km2": 3.42,
+   "cells": {
+    "87489e352ffffff": 0.5683,
+    "87489e22cffffff": 0.2599,
+    "87489e353ffffff": 0.1718
+   }
+  },
+  "Pleasant Valley": {
+   "km2": 5.15,
+   "cells": {
+    "87489e372ffffff": 0.4298,
+    "87489e370ffffff": 0.2485,
+    "87489e373ffffff": 0.152,
+    "87489e354ffffff": 0.0936,
+    "87489e376ffffff": 0.076
+   }
+  },
+  "Riverside": {
+   "km2": 2.56,
+   "cells": {
+    "87489e373ffffff": 0.6059,
+    "87489e370ffffff": 0.2647,
+    "87489e371ffffff": 0.1294
+   }
+  },
+  "Rosedale": {
+   "km2": 2.26,
+   "cells": {
+    "87489e35cffffff": 0.5667,
+    "87489e35dffffff": 0.32,
+    "87489e358ffffff": 0.0733,
+    "87489e343ffffff": 0.04
+   }
+  },
+  "Rosewood": {
+   "km2": 2.08,
+   "cells": {
+    "87489e355ffffff": 0.5,
+    "87489e350ffffff": 0.3623,
+    "87489e351ffffff": 0.1304,
+    "87489e354ffffff": 0.0072
+   }
+  },
+  "South Lamar": {
+   "km2": 2.72,
+   "cells": {
+    "87489e362ffffff": 0.5691,
+    "87489e363ffffff": 0.2099,
+    "87489e344ffffff": 0.1878,
+    "87489e360ffffff": 0.0331
+   }
+  },
+  "South Manchaca": {
+   "km2": 3.19,
+   "cells": {
+    "87489e362ffffff": 0.3821,
+    "87489e360ffffff": 0.3585,
+    "87489e366ffffff": 0.2594
+   }
+  },
+  "South River City": {
+   "km2": 2.57,
+   "cells": {
+    "87489e371ffffff": 0.6901,
+    "87489e346ffffff": 0.2105,
+    "87489e373ffffff": 0.0994
+   }
+  },
+  "Southeast": {
+   "km2": 6.38,
+   "cells": {
+    "87489e376ffffff": 0.4363,
+    "87489e32bffffff": 0.3608,
+    "87489e30dffffff": 0.1863,
+    "87489e329ffffff": 0.0165
+   }
+  },
+  "St. Edward's": {
+   "km2": 2.65,
+   "cells": {
+    "87489e371ffffff": 0.517,
+    "87489e375ffffff": 0.4375,
+    "87489e362ffffff": 0.0455
+   }
+  },
+  "St. John": {
+   "km2": 2.77,
+   "cells": {
+    "87489e22dffffff": 0.5,
+    "87489e35affffff": 0.375,
+    "87489e35effffff": 0.125
+   }
+  },
+  "Sweetbriar": {
+   "km2": 2.18,
+   "cells": {
+    "87489e366ffffff": 0.7862,
+    "87489ead9ffffff": 0.1172,
+    "87489eadbffffff": 0.0966
+   }
+  },
+  "Triangle State": {
+   "km2": 1.04,
+   "cells": {
+    "87489e35cffffff": 0.8551,
+    "87489e35effffff": 0.1449
+   }
+  },
+  "University Hills": {
+   "km2": 2.59,
+   "cells": {
+    "87489e22cffffff": 0.8198,
+    "87489e22dffffff": 0.1395,
+    "87489e228ffffff": 0.0233,
+    "87489e352ffffff": 0.0174
+   }
+  },
+  "University of Texas": {
+   "km2": 1.6,
+   "cells": {
+    "87489e342ffffff": 0.8208,
+    "87489e355ffffff": 0.1132,
+    "87489e351ffffff": 0.066
+   }
+  },
+  "Upper Boggy Creek": {
+   "km2": 2.53,
+   "cells": {
+    "87489e351ffffff": 0.9167,
+    "87489e355ffffff": 0.0833
+   }
+  },
+  "West Austin Neighborhood Group": {
+   "km2": 7.24,
+   "cells": {
+    "87489e343ffffff": 0.4823,
+    "87489e341ffffff": 0.2474,
+    "87489e340ffffff": 0.1871,
+    "87489e34effffff": 0.0686,
+    "87489e35dffffff": 0.0146
+   }
+  },
+  "West Congress": {
+   "km2": 1.29,
+   "cells": {
+    "87489e366ffffff": 0.6744,
+    "87489e362ffffff": 0.3256
+   }
+  },
+  "West Oak Hill": {
+   "km2": 21.85,
+   "cells": {
+    "874898d91ffffff": 0.2362,
+    "874898d9cffffff": 0.1784,
+    "874898d9effffff": 0.1577,
+    "874898d93ffffff": 0.1412,
+    "874898d90ffffff": 0.1061,
+    "874898d82ffffff": 0.095,
+    "874898d95ffffff": 0.0716,
+    "87489e36dffffff": 0.009,
+    "874898d92ffffff": 0.0034,
+    "874898d98ffffff": 0.0014
+   }
+  },
+  "West University": {
+   "km2": 1.75,
+   "cells": {
+    "87489e342ffffff": 0.6983,
+    "87489e35cffffff": 0.2931,
+    "87489e343ffffff": 0.0086
+   }
+  },
+  "Westgate": {
+   "km2": 1.88,
+   "cells": {
+    "87489e360ffffff": 0.976,
+    "87489e363ffffff": 0.024
+   }
+  },
+  "Windsor Hills": {
+   "km2": 2.81,
+   "cells": {
+    "87489e276ffffff": 0.615,
+    "87489e229ffffff": 0.2727,
+    "87489e22bffffff": 0.1123
+   }
+  },
+  "Windsor Park": {
+   "km2": 5.46,
+   "cells": {
+    "87489e353ffffff": 0.4711,
+    "87489e22dffffff": 0.2424,
+    "87489e35effffff": 0.2039,
+    "87489e22cffffff": 0.0826
+   }
+  },
+  "Windsor Road": {
+   "km2": 1.88,
+   "cells": {
+    "87489e343ffffff": 0.68,
+    "87489e35cffffff": 0.208,
+    "87489e342ffffff": 0.112
+   }
+  },
+  "Wooten": {
+   "km2": 2.15,
+   "cells": {
+    "87489e35bffffff": 0.6573,
+    "87489e275ffffff": 0.1678,
+    "87489e274ffffff": 0.1119,
+    "87489e35affffff": 0.0629
+   }
+  },
+  "Zilker": {
+   "km2": 2.68,
+   "cells": {
+    "87489e344ffffff": 0.8202,
+    "87489e346ffffff": 0.1011,
+    "87489e340ffffff": 0.0393,
+    "87489e363ffffff": 0.0393
+   }
+  }
+ }
+}

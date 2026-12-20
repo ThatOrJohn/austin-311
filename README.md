@@ -10,6 +10,10 @@ Open `/?game=rumble` to play Grumble Rumble. Each Austin calendar day seeds five
 
 The landmark menu selects the closest grid center. Counts and probabilities apply to the entire hexagon. The recent chart uses up to seven earlier settled dates in the selected live or replay series. Game answers, streak history and named pins stay in browser storage. A shared forecast identifies a hexagon without sharing its nickname.
 
+## Neighborhood pages
+
+The build writes static pages to `public/n/` and `public/sitemap.xml` with `pages.mjs`, after `unpack.mjs`. Each City of Austin neighborhood planning area gets a page for the hexagons that hold at least 10% of it. Pages show settled report counts and historical replay accuracy from the public archive, and link to the map for tomorrow's odds. They carry no live forecast. `neighborhoods.json` records each planning area's share of every grid hexagon. To refresh it after the City revises boundaries or grid.json changes, run `.venv/bin/python neighborhoods.py`. Planning areas cover the central city and a few outer areas, so most hexagons have no page.
+
 ## Dashboard performance
 
 The build derives `public/replay/dashboard.json` from the public archive. It combines the map grid, scores, top predictions and outcomes, and seven days of counts and expected values for the default replay chart. The full archive and per-date downloads remain available. The archive initially renders 40 dates and adds up to 100 at a time.
