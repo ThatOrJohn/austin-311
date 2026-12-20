@@ -12,7 +12,15 @@
     "learningRate": 0.08,
     "minLeaf": 60,
     "nbSteps": 12,
-    "ridge": 20
+    "ridge": 20,
+    "neural": {
+      "hidden": [64, 32],
+      "embedding": 4,
+      "epochs": 8,
+      "batchSize": 512,
+      "learningRate": 0.001,
+      "seed": 311
+    }
   },
   "interval": {
     "level": 0.8,

@@ -3,6 +3,7 @@ import gzip
 import json
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
+from hybrid import sample, neural_count, combine
 from station import History, SPEC, seed, index
 
 CFG = SPEC["countExperiment"]
@@ -22,11 +23,7 @@ def negative_binomial(x, y, exposure):
 
 
 def predict(h, i, stop):
-    # Match History.fit's sample and holdout exactly.
-    rows = np.random.default_rng(311).choice(
-        np.arange(180, i - 1 - SPEC["calibrationDays"]), SPEC["sampleSize"])
-    cols = np.random.default_rng(42).integers(h.count.shape[1], size=len(rows))
-    x, y, base = (a[rows, cols] for a in (h.mx, h.count, h.base))
+    x, y, base, cols = sample(h, i)
     beta = negative_binomial(x, y, base)
     tree = HistGradientBoostingRegressor(
         loss="poisson", max_iter=CFG["iterations"], max_leaf_nodes=CFG["leaves"],
@@ -35,7 +32,8 @@ def predict(h, i, stop):
     tree.fit(x, y / base, sample_weight=base)
     features, baseline = h.mx[i:stop], h.base[i:stop]
     rate = tree.predict(features.reshape(-1, x.shape[1])).reshape(baseline.shape)
-    return baseline * np.exp(features @ beta), baseline * rate
+    nn = neural_count(x, y, base, cols, features, baseline)
+    return baseline * np.exp(features @ beta), baseline * rate, nn
 
 
 def main():
@@ -49,16 +47,20 @@ def main():
     maps = np.array([archive[d]["maps"] for d in dates])
     np.testing.assert_allclose(h.base[start:stop], maps[:, 1], atol=1e-6)
     weeks = [predict(h, i, min(i+7, stop)) for i in range(start, stop, 7)]
-    predictions = [maps[:, 3], *(np.concatenate(w).round(6) for w in zip(*weeks))]
+    nb, boost, neural = (np.concatenate(w).round(6) for w in zip(*weeks))
+    v1 = maps[:, 3]
+    busy = maps[:, 1, :-1] >= 1
+    hybrid = combine(maps[:, 1], v1, neural)
+    predictions = {"v1": v1, "NB2": nb, "Boost": boost, "Neural": neural, "Hybrid": hybrid}
     for year in sorted(set(d[:4] for d in dates)):
         sel = np.array([d.startswith(year) for d in dates])
-        busy = maps[sel, 1, :-1] >= 1
-        for name, pred in zip(["v1", "NB2", "Boost"], predictions):
+        mask = busy[sel]
+        for name, pred in predictions.items():
             err = pred[sel] - truth[sel]
             loss = abs(err[:, :-1])
             total = err.sum(axis=1)
             print(year, sel.sum(), name, *(round(float(v), 5) for v in (
-                loss.mean(), loss[busy].mean(), loss[~busy].mean(),
+                loss.mean(), loss[mask].mean(), loss[~mask].mean(),
                 total.mean(), abs(total).mean())))
 
 

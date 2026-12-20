@@ -1,8 +1,16 @@
 import { existsSync, readFileSync } from "node:fs";
 import { defineConfig, type ViteDevServer, type PreviewServer } from "vite";
 function station(server: ViteDevServer | PreviewServer) {
-  server.middlewares.use("/api/live", (_, res) => {
+  server.middlewares.use("/api/live", (req, res) => {
     res.setHeader("Content-Type", "application/json");
+    if (req.url?.split("?")[1] === "hybrid") {
+      res.end(
+        existsSync("state/hybrid.json")
+          ? readFileSync("state/hybrid.json")
+          : '{"version":"quiet-neural-v1","first":"2026-12-21","last":"2027-03-20","asOf":null,"settled":0}',
+      );
+      return;
+    }
     res.end(
       existsSync("state/public.json")
         ? readFileSync("state/public.json")

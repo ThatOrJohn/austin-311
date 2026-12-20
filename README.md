@@ -127,3 +127,9 @@ node --test tests/monitor.test.mjs
 .venv/bin/python -m pip install scikit-learn==1.10.0
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python count_replay.py
 ```
+
+### Hybrid count shadow
+
+[Paired scores](https://mostly-complainty.vercel.app/api/live?hybrid) · [Protocol](docs/models.md#prospective-hybrid-comparison)
+
+The existing station runs refresh this report after v1 publication. Private Blob keys under hybrid/quiet-neural-v1/ hold immutable dated forecasts, a recoverable pairs.gz index and report.gz. The public report shows aggregates and daily errors in v1, hybrid order. Check asOf (Unix seconds), pending and missed for gaps. The fixed 90-day window closes March 20, 2027. Later runs reconcile settlements only. Keep hybrid.py and the neural settings in production for the duration.

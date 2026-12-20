@@ -135,13 +135,29 @@ The track record uses the latest version in the chosen feed, independent of the 
 
 [Offline replay](../count_replay.py) compares count means only. Each weekly fit repeats v1’s seeded sample of 22,000 cell-days with the same 90-day holdout, features and weekday exposure. The script verifies counts and weekday means against the frozen archive. NB2 uses variance μ + αμ² with a nonnegative moment estimate of α updated during penalized Fisher scoring. Histogram gradient boosting fits the count divided by exposure with exposure weights and Poisson loss, then multiplies the predicted rate by exposure. Settings are in model-spec.json. The baseline uses archived v1 predictions.
 
+The neural network adds four learned values per cell (including the unmapped bucket) to v1’s inputs. Two ReLU layers with 64 and 32 units predict a log adjustment to the weekday mean. Each weekly fit starts from zero adjustment and minimizes Poisson loss with Adam for eight epochs (512 examples per batch, learning rate 0.001, seed 311). This comparison uses one initialization seed.
+
+The hybrid uses the network for mapped cells with a forecast weekday mean below one report. It keeps v1 for busy cells and the unmapped bucket. The split uses the archived weekday forecast for each target date, before observing reports.
+
 | Historical period | Model | Cell MAE | Busy | Quiet | Citywide bias | Citywide MAE |
 |---|---|---:|---:|---:|---:|---:|
 | 2025 (365 days) | v1 | .47518 | 1.87566 | .21762 | +7.10 | 33.41 |
 | | NB2 | .47945 | 1.91509 | .21542 | +10.44 | 34.36 |
 | | Boosted trees | .48139 | 1.95006 | .21128 | +13.84 | 36.00 |
+| | Neural network | .47227 | 1.90843 | .20815 | +11.51 | 35.37 |
+| | Hybrid | .46719 | 1.87566 | .20815 | +6.86 | 33.30 |
 | Jan 1 – Dec 18, 2026 (352 days) | v1 | .48794 | 1.85414 | .22545 | −2.04 | 29.42 |
 | | NB2 | .49163 | 1.88645 | .22364 | +3.19 | 29.68 |
 | | Boosted trees | .49309 | 1.91509 | .21989 | +0.29 | 30.58 |
+| | Neural network | .48848 | 1.89982 | .21733 | +2.16 | 30.97 |
+| | Hybrid | .48112 | 1.85414 | .21733 | −2.00 | 29.47 |
 
-Keep v1. Both alternatives reduced quiet-cell MAE, but busy-cell, overall and citywide MAE rose in both periods. These exploratory runs use previously examined dates. Neither candidate changes occurrence probabilities, first-report picks or live issuance.
+The hybrid reduced overall cell MAE versus v1 by 1.68% in 2025 and 1.40% in 2026. Busy-cell predictions were identical by design. Citywide MAE fell by 0.10 reports per day in 2025 and rose by 0.05 in 2026 (differences before rounding). The three standalone alternatives increased busy-cell and citywide MAE in both periods.
+
+We chose the split after seeing the network’s quiet-cell results on these dates. A prospective comparison on new dates would test whether the gain persists. Live forecasts still use v1. These experiments leave occurrence probabilities and first-report picks unchanged.
+
+### Prospective hybrid comparison
+
+[Live paired scores](https://mostly-complainty.vercel.app/api/live?hybrid) cover 90 Austin target dates from December 21, 2026 through March 20, 2027. Each evening quiet-neural-v1 reconstructs v1’s issue snapshot and uses the same weekly training anchor. The replay split stays fixed. Daily predictions are frozen privately with a two-minute buffer before local midnight. Missed dates are never filled with retrospective predictions.
+
+The primary measure is mean absolute count error across mapped cell-days. We also compare busy and quiet cells separately and track citywide MAE and signed bias including unmapped reports. Only settled pairs count, using the latest correction once per date. Pending and missed dates are listed separately. The final target normally settles on March 24 after the 72-hour allowance. No score triggers promotion.

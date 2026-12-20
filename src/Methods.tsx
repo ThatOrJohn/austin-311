@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./methods.css";
+import Hybrid from "./Hybrid";
 import spec from "../model-spec.json";
 
 const repo = "https://github.com/ThatOrJohn/austin-311/blob/master/";
@@ -477,6 +478,11 @@ export default function Methods({ get, time, rank, color, Comparison }) {
       active = false;
     };
   }, [data, key]);
+  const ready = !!record;
+  useEffect(() => {
+    if (ready && location.hash === "#hybrid")
+      document.getElementById("hybrid")?.scrollIntoView();
+  }, [ready]);
   if (error)
     return (
       <main>
@@ -528,6 +534,7 @@ export function FieldNotes({
             <a href="#autopsy">Inspect a forecast ↓</a>
             <a href="#models">Model math</a>
             <a href="#results">Results</a>
+            <a href="#hybrid">Hybrid vs v1</a>
             <a href="#station">Source data</a>
           </div>
         </div>
@@ -739,6 +746,7 @@ export function FieldNotes({
             : "Live feed unavailable. Showing simulations only."}
         </p>
       )}
+      <Hybrid time={time} />
       {f?.comparison && <Comparison record={f.comparison} />}
       <section>
         <div className="label">04 / Experiment log</div>
@@ -753,8 +761,17 @@ export function FieldNotes({
         <p>
           Forecast drift compares citywide error across adjacent groups of settled calls.
           The latest corrections update the scores. The range for an earlier call stays fixed.
-          In the 2025 and January–December 18, 2026 replays, negative binomial regression
-          and boosted trees both missed by more per cell overall than v1.
+          A neural network reduced average error per cell in the 2025 replay. In the
+          January 1–December 18, 2026 replay, v1 narrowly beat it. In both periods,
+          v1 beat the network, negative binomial regression and boosted trees on
+          busy cells and citywide totals.
+        </p>
+        <p>
+          We then tried the network only where the weekday forecast was below one
+          report, keeping v1 elsewhere. Average error per cell fell by 1.68% in 2025
+          and 1.40% in the 2026 replay. Citywide error changed by about a tenth of
+          a report per day or less. We chose this split after seeing results for
+          those dates. Live forecasts still use v1.
           {" "}<a href={repo + "docs/models.md#count-experiments"}>See the offline comparisons</a>.
         </p>
         <h2>Does football move the needle?</h2>

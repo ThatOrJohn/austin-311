@@ -468,3 +468,48 @@ main.methods {
     font-size: 12px;
   }
 }
+.trialPanel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: clamp(10px, 3vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+.trialPanel .labrow, .trialKey {
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+}
+.trialPanel .labrow strong {
+  font: bold 23px var(--serif);
+}
+.trialDays {
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  gap: 3px;
+  margin: 16px 0 10px;
+}
+.trialDays span, .trialKey span::before {
+  background: var(--status, var(--line));
+  height: 10px;
+  border-radius: 2px;
+}
+.trialKey {
+  display: flex;
+  gap: 6px 16px;
+}
+.trialKey span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  margin-right: 6px;
+}
+.trialPanel .settled { --status: var(--forest); }
+.trialPanel .pending { --status: var(--gold); }
+.trialPanel .missed { --status: var(--accent); }
+.trialPanel tbody tr:first-child { color: var(--forest); font-weight: 700; }
+.trialPanel small { display: block; margin-top: 16px; color: var(--muted); }
+@media (max-width: 380px) {
+  .trialPanel table { font-size: 12px; }
+  .trialPanel details { padding-inline: 0; }
+}

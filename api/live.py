@@ -88,6 +88,12 @@ def run():
                 break
     except Exception:
         traceback.print_exc()
+    # Keep the count experiment outside both production publication and weather.
+    try:
+        import hybrid
+        hybrid.update(state, get, put)
+    except Exception:
+        traceback.print_exc()
     return {"sync": result["sync"], "calls": len(result["days"])}
 
 
@@ -96,7 +102,11 @@ class handler(BaseHTTPRequestHandler):
         status = 200
         cache = "no-store"
         try:
-            if urlsplit(self.path).query:
+            if urlsplit(self.path).query == "hybrid":
+                import hybrid
+                data = get(hybrid.REPORT) or dict(version=hybrid.VERSION, first=hybrid.FIRST,
+                                                        last=hybrid.LAST, asOf=None, settled=0)
+            elif urlsplit(self.path).query:
                 secret = os.getenv("CRON_SECRET")
                 if not secret or not hmac.compare_digest(
                     self.headers.get("Authorization", ""), "Bearer " + secret

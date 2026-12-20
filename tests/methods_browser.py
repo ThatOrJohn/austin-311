@@ -31,3 +31,35 @@ with sync_playwright() as pw:
         assert not errors, errors
         page.close()
     browser.close()
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width in (1280, 320):
+        page = browser.new_page(viewport={"width": width, "height": 900})
+        url = sys.argv[1] + "/behind-the-cloud#hybrid"
+        page.goto(url)
+        panel = page.locator("#hybrid")
+        expect(panel).to_contain_text("0 of 90 days settled")
+        expect(panel).to_be_in_viewport()
+        expect(panel.locator("table")).to_have_count(0)
+        fixture = dict(
+            version="quiet-neural-v1", first="2026-12-21", last="2027-03-20",
+            settled=1, pending=["2026-12-23"], missed=["2026-12-22"], asOf=1798400000,
+            v1=dict(cellMAE=.5, quietMAE=.2, busyMAE=1.9, cityMAE=30, cityBias=-1),
+            hybrid=dict(cellMAE=.49, quietMAE=.18, busyMAE=1.9, cityMAE=31, cityBias=2),
+            daily=[dict(date="2026-12-21", cellMAE=[.5, .49], cityMAE=[30, 31])],
+        )
+        page.route("**/api/live?hybrid", lambda route: route.fulfill(json=fixture))
+        page.route("**/api/live?hybrid", lambda route: route.fulfill(status=503), times=1)
+        page.reload()
+        panel.get_by_role("button", name="Retry").click()
+        expect(panel).to_contain_text("1 of 90 days settled")
+        expect(panel).to_contain_text("1 pending")
+        expect(panel).to_contain_text("1 missed")
+        expect(panel).to_contain_text("-2.00%")
+        expect(panel).to_contain_text("+3.33%")
+        panel.locator("summary").click()
+        expect(panel.get_by_text("2026-12-21", exact=True)).to_be_visible()
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        page.close()
+    browser.close()
