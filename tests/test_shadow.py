@@ -9,8 +9,17 @@ from fit_shadow import export
 from shadow import observe as o
 
 
+def same(a, b):
+    # Refitting differs in the last digits across BLAS builds (Accelerate vs OpenBLAS).
+    if isinstance(a, list):
+        return np.allclose(a, b, rtol=1e-9, atol=1e-12)
+    return a == b
+
+
 def test_export_matches_replay():
-    assert export() == o.MODEL
+    fit = export()
+    assert fit.keys() == o.MODEL.keys()
+    assert all(same(fit[k], o.MODEL[k]) for k in fit), [k for k in fit if not same(fit[k], o.MODEL[k])]
     data = load("public/forecasts.json.gz")
     snapshot = load("docs/external.json.gz")
     dates = sorted(k for k in data if k.startswith("20"))
