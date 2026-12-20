@@ -1431,7 +1431,7 @@ function App() {
               </a>
               . Counts include reports marked duplicate. Reporting patterns
               cannot establish violations, repairs or neighborhood quality.
-              Independent project.
+              Independent project. <a href="/n/">Report history by neighborhood</a>
             </p>
           </>
         )}
@@ -1442,6 +1442,14 @@ function App() {
 const Methods = React.lazy(() => import("./Methods"));
 const methodsPage = /^\/behind-the-cloud\/?$/.test(location.pathname);
 if (methodsPage) document.title = "Behind the Cloud · Mostly Complainty";
+// One canonical per route, so ?date=, ?cell= and ?view= variants consolidate.
+const canonical = document.createElement("link");
+canonical.rel = "canonical";
+canonical.href = "https://mostly-complainty.vercel.app" + (methodsPage ? "/behind-the-cloud" : "/");
+document.head.append(canonical);
+if (methodsPage)
+  document.querySelector('meta[name="description"]')?.setAttribute("content",
+    "How the Austin 311 forecast is built: inputs, training, scoring against a simple baseline, and the full archive of past predictions.");
 createRoot(document.getElementById("root")!).render(methodsPage ? <>
   <header><div>
     <a className="brand" href="/"><Logo />Mostly Complainty</a>
