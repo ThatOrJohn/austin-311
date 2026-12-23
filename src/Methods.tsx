@@ -787,6 +787,13 @@ export function FieldNotes({
           switching, we check busy and quiet cells separately and look for worse
           calibration.
         </p>
+        <p>
+          The current map has no idea when Christmas is. Its simulated forecast for
+          December 25, 2025 was 208 reports. Austin filed 46. The holiday bet
+          on the live forecast page compares both citywide totals for
+          Christmas and New Year’s. It’s a side bet. Promotion still depends
+          on the full cell-by-cell comparison.
+        </p>
         <div className="lablinks">
           <a href={repo + "docs/external.md"}>External data trials →</a>
           <a href={repo + "docs/feature-replay.md"}>Feature experiments →</a>

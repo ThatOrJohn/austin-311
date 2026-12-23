@@ -46,3 +46,23 @@ The private Blob store holds weather/gfs-v1.gz and immutable challengers/holiday
 The live archive embeds challenger maps in probability and count order. The comparison object in /api/live contains overall, recent (30 most recent settled pairs), daily, pending and unpaired. A missed production day appears separately in missed. Metrics use the latest settled counts for both maps. Revisions replace the scored outcome for a date without double counting. For each all/busy/quiet slice, metrics list production then challenger. Each contains Brier score, count MAE and calibration bins. The usual weekday mean defines busy at one or more. The unmapped bucket is excluded.
 
 To verify the hosted fit without issuing, run `vercel crons run '/api/live?weather=prepare'` before the normal evening issuance and check for Challenger preflight in the production logs. A successful production comparison logs Challenger frozen. Weather errors leave the current map available.
+
+## Holiday bet
+
+From December 23, 2026 through January 15, 2027, the live page compares citywide totals from v1 and holiday-gfs-v1 for December 24, 25 and 31 and January 1. [The card](../src/HolidayBet.tsx) reads the forecasts already in /api/live and sums the count maps including the unmapped bucket. Before a target day starts, an absent call is shown as due. After that it is shown as missed and never filled in. Once a day settles, the smaller absolute error in the unrounded citywide total is marked closer. Corrections can change the result. This tally is descriptive. It is not one of the trial metrics above and does not affect promotion.
+
+Historical simulation, not live results. These are citywide totals for every Thanksgiving, Christmas, New Year's Day and July 4 in the replay, plus both December eves.
+
+| Date | v1 archive | v1 refit | Holidays + weather | Actual |
+|---|---:|---:|---:|---:|
+| 2025-01-01 | 172 | 191 | 88 | 57 |
+| 2025-07-04 | 237 | 233 | 82 | 151 |
+| 2025-11-27 | 228 | 229 | 97 | 36 |
+| 2025-12-24 | 218 | 214 | 182 | 66 |
+| 2025-12-25 | 208 | 205 | 58 | 46 |
+| 2025-12-31 | 181 | 184 | 115 | 137 |
+| 2026-01-01 | 176 | 179 | 72 | 81 |
+| 2026-07-04 | 202 | 200 | 79 | 105 |
+| 2026-11-26 | 226 | 223 | 88 | 26 |
+
+The archive column holds the published replay calls. The other two columns call station.py and challenger.predict on the frozen seed with gfs-history.json, using the live weekly anchor and only reports available under the replay's timing convention. Weekday inputs matched the archive on all nine dates. The holiday features were chosen after exploring this period, so the table cannot show how well they work on new holidays.

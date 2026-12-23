@@ -1198,3 +1198,13 @@ aside h2,.forecast-preview strong{overflow-wrap:anywhere}
 .drift table { width: 100%; font-size: clamp(12px, 2vw, 16px); font-variant-numeric: tabular-nums; margin-bottom: 12px }
 .drift th, .drift td { padding: 6px 3px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap }
 .drift th:first-child { text-align: left }
+.holiday-bet { margin-top: 24px }
+.holiday-bet > p { max-width: 75ch }
+.holiday-bet table { width: 100%; font-variant-numeric: tabular-nums }
+.holiday-bet th, .holiday-bet td { padding: 10px 6px; text-align: right; vertical-align: top; border-bottom: 1px solid var(--line) }
+.holiday-bet th:first-child { text-align: left; padding-left: 0 }
+.holiday-bet thead th { font-size: 13px; vertical-align: bottom }
+.holiday-bet td { font-size: 18px }
+.holiday-bet td strong { color: var(--forest) }
+.holiday-bet small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--muted) }
+.holiday-bet th button { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); text-align: left; text-decoration: underline; cursor: pointer }
