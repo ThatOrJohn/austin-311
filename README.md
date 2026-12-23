@@ -47,9 +47,10 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python replay.py
 .venv/bin/python -m playwright install chromium
 .venv/bin/python tests/browser.py http://127.0.0.1:4173
 .venv/bin/python tests/rumble.py http://127.0.0.1:4173
+.venv/bin/python tests/holiday_browser.py http://127.0.0.1:4173
 ```
 
-Run the last two lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
+Run the last three lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
 
 ```sh
 .venv/bin/python pipeline.py run
@@ -125,7 +126,7 @@ After npm run build, run `node tests/methods.mjs` for rendering checks and `.ven
 The dashboard shows citywide 80% prediction intervals and rolling drift metrics. See [interval coverage](docs/models.md#citywide-intervals-and-drift) and [historical model comparisons](docs/models.md#count-experiments). Run the monitor tests with the methodology suite. To repeat the offline comparison after seed.py, install the analysis-only dependency in the local environment.
 
 ```sh
-node --test tests/monitor.test.mjs
+node --test tests/monitor.test.mjs tests/holidays.test.mjs
 .venv/bin/python -m pip install scikit-learn==1.10.0
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python count_replay.py
 ```

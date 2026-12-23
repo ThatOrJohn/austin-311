@@ -9,6 +9,7 @@ import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800-italic.css";
 import "./style.css";
 import { Rumble } from "./Rumble";
+import { HolidayBet } from "./HolidayBet";
 
 const pct = (v: number) =>
   v > 0 && v < 0.005
@@ -1382,6 +1383,15 @@ function App() {
                   for tomorrow. Browse past simulations while we wait.
                 </p>
               </section>
+            )}
+            {live && feed && !feed.error && (
+              <HolidayBet
+                feed={feed}
+                open={(date: string) => {
+                  setIdx(days.findIndex((v) => v.date === date));
+                  window.scrollTo(0, 0);
+                }}
+              />
             )}
             <Rumble format={fmt} />
             <div id="record">

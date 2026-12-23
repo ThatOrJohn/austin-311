@@ -131,6 +131,10 @@ For n errors, the rolling conformal radius is the error at ascending rank ceil(0
 
 The track record uses the latest version in the chosen feed, independent of the selected date. Windows of 7, 30 and 90 settled calls skip pending or missing dates. Change subtracts the preceding equal window’s citywide MAE when available. Bias averages forecast minus actual. Brier averages mapped cell errors. Coverage excludes warm-up calls. Corrections update these descriptive metrics without changing earlier issue-time inputs. No alert threshold or automatic model change applies.
 
+## Holiday totals
+
+v1 has no holiday input. From December 23, 2026 through January 15, 2027, the live page sets its citywide totals beside the holidays + weather challenger for Christmas and New Year’s. See the [holiday bet](feature-replay.md#holiday-bet) for the rules and the simulated history. Production forecasts are unchanged.
+
 ## Count experiments
 
 [Offline replay](../count_replay.py) compares count means only. Each weekly fit repeats v1’s seeded sample of 22,000 cell-days with the same 90-day holdout, features and weekday exposure. The script verifies counts and weekday means against the frozen archive. NB2 uses variance μ + αμ² with a nonnegative moment estimate of α updated during penalized Fisher scoring. Histogram gradient boosting fits the count divided by exposure with exposure weights and Poisson loss, then multiplies the predicted rate by exposure. Settings are in model-spec.json. The baseline uses archived v1 predictions.
