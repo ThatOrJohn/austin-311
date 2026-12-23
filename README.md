@@ -68,6 +68,8 @@ The Vercel Hobby project mostly-complainty has a private Vercel Blob store and p
 
 [Hobby scheduling](https://vercel.com/docs/cron-jobs/usage-and-pricing) permits one run per job per day within the scheduled UTC hour. Four entries in vercel.json wake the station at 10 UTC for morning coverage and 01, 02 and 03 UTC for summer, winter and retry windows. Only the first eligible run at or after 8 PM America/Chicago issues for the following midnight. An early invocation can sync without issuing. Allow two minutes before midnight for publication. To change the evening hour and corresponding UTC schedules together, run `.venv/bin/python schedule.py 19` for 7 PM, then redeploy. The default is 20. ALLOW_HOURS controls the settlement delay on new calls. Watch function, Blob and bandwidth usage against the free allowances.
 
+Every deployment stores its own copy of both Python functions, which counts toward Vercel's Function Storage. The Python builder bundles the whole checkout by default, including the built site and a second copy of the dependencies, so `excludeFiles` in vercel.json leaves those out. Add any new large directory that the functions do not read.
+
 ```sh
 npx vercel link --project mostly-complainty
 npx vercel deploy --prod
