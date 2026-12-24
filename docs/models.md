@@ -144,7 +144,9 @@ We used 2025 for validation and explored 2026 during development, so neither row
 
 ## Holiday totals
 
-v1 has no holiday input. From December 23, 2026 through January 15, 2027, the live page sets its citywide totals beside the holidays + weather challenger for Christmas and New Year’s. See the [holiday bet](feature-replay.md#holiday-bet) for the rules and the simulated history. Production forecasts are unchanged.
+v1 has no holiday input. From December 23, 2026 through January 15, 2027, the live page sets its citywide totals beside the holidays + weather challenger for Christmas and New Year’s. See the [holiday bet](feature-replay.md#holiday-bet) for the rules and the simulated history. Production forecasts are unchanged. The [switching rule](feature-replay.md#switching-rule) sets when the challenger would replace v1 on the map.
+
+v1’s map also has no input for the time of year. An offline [time-of-year test](feature-replay.md#time-of-year-test) reduced its November and December overshoot in both replay years.
 
 ## Count experiments
 

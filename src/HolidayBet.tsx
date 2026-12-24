@@ -72,8 +72,9 @@ export function HolidayBet({ feed, open }) {
         Both forecasts lock before midnight. Results wait at least{" "}
         {feed.allowHours || 72} hours after the day ends, and later corrections
         can change them. We chose the challenger after studying past holidays,
-        so these are its first live ones. This tally won’t decide which map we
-        use. <a href="#record">See the full comparison</a>.
+        so these are its first live ones. This tally alone won’t decide which map
+        we use. That also depends on ordinary days and accuracy across the city.{" "}
+        <a href="#record">See the full comparison</a>.
       </p>
     </section>
   );

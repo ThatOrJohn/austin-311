@@ -791,8 +791,19 @@ export function FieldNotes({
           The current map has no idea when Christmas is. Its simulated forecast for
           December 25, 2025 was 208 reports. Austin filed 46. The holiday bet
           on the live forecast page compares both citywide totals for
-          Christmas and New Year’s. It’s a side bet. Promotion still depends
-          on the full cell-by-cell comparison.
+          Christmas and New Year’s. The tally is a side bet. We wrote the rule for
+          changing maps on December 24, before any of the 12 days it covers had
+          results. The challenger needs a smaller citywide miss, and it can’t do
+          meaningfully worse on ordinary days, on the map or in calibration.
+          {" "}<a href={repo + "docs/feature-replay.md#switching-rule"}>Read the rule</a>.
+        </p>
+        <p>
+          The current map also doesn’t know what time of year it is. In simulations
+          it guessed about 30 reports a day too high in November and December,
+          in both 2025 and 2026. Adding the time of year cut that roughly in
+          half. We tested it after spotting the problem on those same dates, so it
+          still needs a live trial.
+          {" "}<a href={repo + "docs/feature-replay.md#time-of-year-test"}>See the test</a>.
         </p>
         <div className="lablinks">
           <a href={repo + "docs/external.md"}>External data trials →</a>
