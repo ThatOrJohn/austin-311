@@ -12,6 +12,8 @@ import { Rumble } from "./Rumble";
 import { HolidayBet } from "./HolidayBet";
 import { Scorecard } from "./Scorecard";
 import { totals, recent } from "./totals.mjs";
+import { Header, Footer, Icon, type IconName } from "./Shell";
+import { Days, austinDate, nearby } from "./Days";
 
 const pct = (v: number) =>
   v > 0 && v < 0.005
@@ -72,7 +74,8 @@ const quips = [
 
 function Forecaster({ date }) {
   const [offset, cycle] = useState(0);
-  const day = Math.floor(Date.parse(date) / 86400000) || 0;
+  // Until the forecast loads, assume it is for today so the quip doesn't change.
+  const day = Math.floor(Date.parse(date || austinDate()) / 86400000);
   return (
     <button className="forecaster" onClick={() => cycle(offset + 1)}
       aria-label="Another wisecrack from the forecast cloud">
@@ -82,34 +85,6 @@ function Forecaster({ date }) {
   );
 }
 
-function Logo() {
-  return (
-    <svg width="74" height="58" viewBox="0 0 85 66" aria-hidden>
-      <g stroke="#e97636" strokeWidth="4">
-        <circle cx="55" cy="25" r="14" fill="#e97636" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <path
-            key={i}
-            transform={"rotate(" + 45 * i + " 55 25)"}
-            d="M55 0v7"
-          />
-        ))}
-      </g>
-      <path
-        d="M18 51C-2 51 0 28 15 27C18 6 46 7 49 26C70 21 75 51 58 51Z"
-        stroke="#193e36"
-        strokeWidth="4"
-        fill="white"
-      />
-      <path
-        d="M33 37H48L37 48H45L23 66L29 53H19Z"
-        fill="#e97636"
-        stroke="#193e36"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
 function outlook(probability: number) {
   if (probability >= .9) return "I’d keep the line open.";
   if (probability >= .65) return "I hear dialing.";
@@ -118,11 +93,19 @@ function outlook(probability: number) {
   return "Even the dial tone is asleep.";
 }
 
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const shift = (dif: number) =>
+  dif > 0.5 ? "#97232b" : dif > 0.1 ? "#e8a533" : dif < -0.1 ? "#237b77" : "#d3d1c1";
+
 function MapPanel({ cells, r, selected, pick, layer }) {
   const node = useRef<HTMLDivElement>(null),
     map = useRef<L.Map>(null),
     tip = useRef<HTMLDivElement>(null),
+    shapes = useRef<L.Polygon[]>([]),
     clicked = useRef<number | null>(null);
+  // The hexagons outlive each forecast, so their handlers read the current one here.
+  const now = useRef({ r, layer, pick });
+  now.current = { r, layer, pick };
   useEffect(() => {
     const m = L.map(node.current!, {
       scrollWheelZoom: false,
@@ -153,21 +136,7 @@ function MapPanel({ cells, r, selected, pick, layer }) {
       attribution:
         '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(m);
-    return () => {
-      observer.disconnect();
-      el.removeEventListener("mouseleave", hide);
-      label.remove();
-      el.removeEventListener("touchstart", start, true);
-      el.removeEventListener("touchend", end);
-      el.removeEventListener("touchcancel", end);
-      m.remove();
-    };
-  }, []);
-  useEffect(() => {
-    const m = map.current!,
-      group = L.layerGroup().addTo(m);
-    const label = tip.current!;
-    // Selection rebuilds the polygons. Keep one label outside that layer group.
+
     function show(event: L.LeafletMouseEvent, content: string) {
       const rect = m.getContainer().getBoundingClientRect();
       const { x, y } = event.containerPoint;
@@ -182,25 +151,12 @@ function MapPanel({ cells, r, selected, pick, layer }) {
       const yOffset = Math.max(top, Math.min(y - height / 2, bottom - height));
       label.style.top = `min(${yOffset}px, 100% - ${height + 8}px)`;
     }
-    cells.forEach(([, , bound], i) => {
-      let p = r.maps[2][i],
-        dif = r.maps[3][i] - r.maps[1][i];
-      let poly = L.polygon(bound, {
-        className: `hex ${!layer && p < 0.1 ? "low" : ""} ${i === selected ? "selected-cell" : ""}`,
-        color: "#fff",
-        weight: i === selected ? 4 : 1,
-        fillColor: layer
-          ? dif > 0.5
-            ? "#97232b"
-            : dif > 0.1
-              ? "#e8a533"
-              : dif < -0.1
-                ? "#237b77"
-                : "#d3d1c1"
-          : color(p),
-      })
+    shapes.current = cells.map(([, , bound], i) =>
+      L.polygon(bound, { className: "hex", color: "#fff", weight: 1 })
         .on("mouseover click", (event: L.LeafletMouseEvent) => {
           if (event.originalEvent.buttons) return;
+          const { r, layer, pick } = now.current;
+          const p = r.maps[2][i], dif = r.maps[3][i] - r.maps[1][i];
           show(event, [
             outlook(p),
             pct(p) + " chance · " + r.maps[3][i].toFixed(1) + " expected",
@@ -211,17 +167,38 @@ function MapPanel({ cells, r, selected, pick, layer }) {
             pick(i, event.originalEvent.clientY);
           }
         })
-        .on("mouseout", () => { label.hidden = true; })
-        .addTo(group);
-      if (i === selected) poly.bringToFront();
-    });
-    if (clicked.current !== selected && !m.getBounds().contains(cells[selected].slice(0, 2)))
-      m.panTo(cells[selected].slice(0, 2));
-    clicked.current = null;
+        .on("mouseout", hide)
+        .addTo(m),
+    );
     return () => {
-      group.remove();
+      observer.disconnect();
+      el.removeEventListener("mouseleave", hide);
+      label.remove();
+      el.removeEventListener("touchstart", start, true);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+      m.remove();
     };
-  }, [r, selected, layer]);
+  }, [cells]);
+  useEffect(() => {
+    shapes.current.forEach((shape, i) => {
+      const p = r.maps[2][i];
+      shape.setStyle({
+        weight: i === selected ? 4 : 1,
+        fillColor: layer ? shift(r.maps[3][i] - r.maps[1][i]) : color(p),
+      });
+      const { classList } = shape.getElement()!;
+      classList.toggle("low", !layer && p < 0.1);
+      classList.toggle("selected-cell", i === selected);
+    });
+    shapes.current[selected].bringToFront();
+  }, [cells, r, selected, layer]);
+  useEffect(() => {
+    const m = map.current!, center = cells[selected].slice(0, 2);
+    if (clicked.current !== selected && !m.getBounds().contains(center))
+      m.panTo(center, { animate: !calm() });
+    clicked.current = null;
+  }, [cells, selected]);
   useEffect(() => { tip.current!.hidden = true; }, [r, layer]);
   return <div className="map" ref={node} />;
 }
@@ -254,7 +231,7 @@ function Comparison({ record }) {
             <option value="recent">Last 30 paired days</option>
             {[...record.daily].reverse().map((row) => (
               <option key={row.first} value={row.first}>
-                {row.first}
+                {fmt(row.first)}
               </option>
             ))}
           </select>
@@ -270,8 +247,8 @@ function Comparison({ record }) {
             ))}
           </div>
           <p>
-            {score.first}
-            {score.first !== score.last && " – " + score.last} ·{" "}
+            {fmt(score.first)}
+            {score.first !== score.last && " – " + fmt(score.last)} ·{" "}
             {zone.n.toLocaleString()} cell-days
           </p>
           {zone.n > 0 ? (
@@ -361,6 +338,7 @@ function Score({ score }) {
   const zone = score.maps[slice];
   return (
     <section className="scores" id="accuracy-details">
+      <div>
       <div className="label">Track record · {score.period === "live" ? "Live forecasts" : "Past simulations"}</div>
       <h2>How wrong were we?</h2>
       <div className="cloud-line">
@@ -372,7 +350,9 @@ function Score({ score }) {
         Give us three guesses and we got it <b>{pct(score.next[0][1])}</b> of the time.
       </p>
       <p>
-        {score.first} – {score.last} · {score.n} calls ·{" "}
+        {fmt(score.first)}
+        {score.first !== score.last && " – " + fmt(score.last)} · {score.n}{" "}
+        {score.n === 1 ? "call" : "calls"} ·{" "}
         {(score.coverage * 100).toFixed(2)}% mapped
       </p>
       <table>
@@ -402,6 +382,8 @@ function Score({ score }) {
         top 3. Log loss difference{" "}
         {(score.next[2][2] - score.next[0][2]).toFixed(3)}.
       </p>
+      </div>
+      <div>
       <h3>Did the radar earn its keep?</h3>
       <p>We pit the learned map against a typical weekday. Brier scores the odds of a report. Count MAE tells you how many reports we missed by, on average. Lower wins for both.</p>
       <div className="switch">
@@ -411,7 +393,7 @@ function Score({ score }) {
           </button>
         ))}
       </div>{" "}
-      {zone.n.toLocaleString()} cell-days
+      <span className="count">{zone.n.toLocaleString()} cell-days</span>
       <table>
         <thead>
           <tr>
@@ -455,6 +437,7 @@ function Score({ score }) {
       <small>
         Forecast in orange · observed in green · grouped by 10-point bands
       </small>
+      </div>
     </section>
   );
 }
@@ -586,7 +569,9 @@ const landmarks = [
   ["Airport",30.202,-97.667],["Q2 Stadium",30.388,-97.719],
   ["Southpark Meadows",30.162,-97.792],["Lakeline",30.47,-97.796],
 ] as const;
-function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, children }) {
+const narrow = () => window.matchMedia("(max-width: 850px)").matches;
+
+function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, places, children }) {
   const [opacity, setOpacity] = useState(() => {
     const saved = Number(localStorage.getItem("hexOpacity") ?? 42);
     return saved >= 0 && saved <= 100 ? saved : 42;
@@ -594,9 +579,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
   useEffect(() => {
     localStorage.setItem("hexOpacity", String(opacity));
   }, [opacity]);
-  const [layer, setLayer] = useState(false),
-    [guess, guessSet] = useState(""),
-    [show, reveal] = useState(live);
+  const [layer, setLayer] = useState(false);
   const [sel, pick] = useState(() =>
     cells.findIndex(
       (c) => c[3] === (params.get("cell") || localStorage.getItem("cell")),
@@ -615,23 +598,23 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
   const highlights = [
     {
       cell: busy,
-      icon: "stats",
+      icon: "stats" as IconName,
       label: "Busiest area",
       detail: "Highest forecast count",
     },
     {
       cell: spike,
-      icon: "rise",
+      icon: "rise" as IconName,
       label: "Busier than usual",
       detail: "Usually under 1 report",
     },
     {
       cell: dip != null && change[dip] < 0 ? dip : undefined,
-      icon: "fall",
+      icon: "fall" as IconName,
       label: "Quieter than usual",
       detail: "Biggest expected drop",
     },
-  ] as const;
+  ];
   const [lat, lon] = cells[i];
   const compass =
     Math.abs(lat - 30.267) < 0.025 && Math.abs(lon + 97.743) < 0.026
@@ -644,7 +627,23 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
   })), [cells]);
   const [pins,setPins] = useState<Record<string,string>>(()=>JSON.parse(localStorage.getItem("radarPins")||"{}"));
   const id=cells[i][3];
-  const place = pins[id] || spots.filter(s=>s.index===i).map(s=>s.name).join(" / ");
+  // Neighborhood planning areas in each hexagon, largest overlap first.
+  const hoodsByCell = React.useMemo(() => {
+    const by: Record<number, { name: string; slug: string; km2: number }[]> = {};
+    for (const [name, slug, hexes] of places)
+      for (const [cell, km2] of hexes) (by[cell] ??= []).push({ name, slug, km2 });
+    for (const list of Object.values(by)) list.sort((a, b) => b.km2 - a.km2);
+    return by;
+  }, [places]);
+  const hoods = hoodsByCell[i] ?? [];
+  // The name someone picked from the menu wins while its hexagon stays selected.
+  const [chosen, setChosen] = useState({ id: "", name: "" });
+  const [found, setFound] = useState("");
+  const place =
+    pins[id] ||
+    (chosen.id === id && chosen.name) ||
+    spots.filter((s) => s.index === i).map((s) => s.name).join(" / ") ||
+    (hoods[0]?.km2 >= 1 ? hoods[0].name : "");
   const [naming,setNaming]=useState(false);
   function pin(name?:string){
     const next={...pins};
@@ -656,11 +655,6 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
   }
   const actualCount = r.counts?.[i];
   const areaTypes = <AreaTypes forecast={r} cell={i} cats={cats} />;
-  const p = r.next[0],
-    prev = days
-      .slice(0, idx)
-      .reverse()
-      .find((d) => d.actual != null);
   const [recent, setRecent] = useState("");
   const [historyRows,setRows]=useState<any[]>([]);
   useEffect(() => {
@@ -686,7 +680,9 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
   const viewport = useRef<HTMLDivElement>(null);
   const [previewPosition, setPreviewPosition] =
     useState<React.CSSProperties | null>(null);
-  function choose(j, tapY?: number) {
+  function choose(j: number, tapY?: number, name = "") {
+    setChosen({ id: cells[j][3], name });
+    setFound("");
     if (tapY != null && viewport.current) {
       // Place the forecast opposite the tap, even when only part of the map is visible.
       const rect = viewport.current.getBoundingClientRect();
@@ -705,6 +701,28 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
     params.delete("cell");
     localStorage.setItem("cell", cells[j][3]);
     pick(j);
+  }
+  // On phones the outlook sits below the map, so bring it into view.
+  function jump(j: number, name?: string) {
+    choose(j, undefined, name);
+    if (narrow())
+      outlookPanel.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+  }
+  // The position stays in the browser and only picks a hexagon.
+  function locate() {
+    setFound("Finding you…");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const km = cells.map(([y, x]) =>
+          Math.hypot((y - coords.latitude) * 111, (x - coords.longitude) * 96),
+        );
+        const j = rank(km).at(-1)!;
+        if (km[j] > 1.7) setFound("You’re outside the forecast area. Pick a neighborhood instead.");
+        else jump(j);
+      },
+      () => setFound("Couldn’t get your location. Pick a neighborhood instead."),
+      { maximumAge: 600000, timeout: 10000 },
+    );
   }
   useEffect(() => {
     shareRef.current = send;
@@ -796,45 +814,40 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
           {shared}
         </div>
       )}
-      <div className="local-odds">
-        <strong>Chance of at least one 311 report near…</strong>
-        {spots.filter(s => ["Zilker Park", "Mueller", "The Domain", "South Congress"].includes(s.name)).map(({ name, index }) => (
-          <button key={name} aria-pressed={i === index} onClick={() => {
-            choose(index);
-            outlookPanel.current?.focus({ preventScroll: true });
-            outlookPanel.current?.scrollIntoView({ block: "start" });
-          }}>
-            {name} <b>{pct(chance[index])}</b>
-          </button>
-        ))}
-      </div>
       <article className="weather">
         <div className="chart">
           <div className="maptools">
             <h2>
               <Icon name="map" /> 311 forecast map
             </h2>
-            <label className="opacity">
-              Opacity
-              <input
-                type="range"
-                aria-label="Honeycomb opacity"
-                min="0"
-                max="100"
-                value={opacity}
-                aria-valuetext={opacity + "%"}
-                onChange={(e) => setOpacity(e.target.valueAsNumber)}
-              />
-              <span>{opacity}%</span>
-            </label>
-            <div className="switch">
-              <button aria-pressed={!layer} onClick={() => setLayer(false)}>
-                Report chance
-              </button>
-              <button aria-pressed={layer} onClick={() => setLayer(true)}>
-                vs. usual
-              </button>
+            <div className="finder">
+              <select
+                aria-label="Find your neighborhood"
+                value=""
+                onChange={(e) => {
+                  const option = e.target.selectedOptions[0];
+                  jump(+e.target.value, option.text);
+                }}
+              >
+                <option value="" disabled>Find your neighborhood…</option>
+                {places.length > 0 && (
+                  <optgroup label="Neighborhoods">
+                    {places.map(([name, slug, hexes]) => (
+                      <option key={slug} value={hexes[0][0]}>{name}</option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label="Landmarks">
+                  {spots.map((s) => (
+                    <option key={s.name} value={s.index}>{s.name}</option>
+                  ))}
+                </optgroup>
+              </select>
+              {"geolocation" in navigator && (
+                <button onClick={locate}><Icon name="near" /> Near me</button>
+              )}
             </div>
+            <p className="found" role="status">{found}</p>
           </div>
           <div
             ref={viewport}
@@ -842,6 +855,14 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
             style={{ "--opacity": opacity / 100 } as React.CSSProperties}
           >
             <MapPanel {...{ cells, r, selected: i, pick: choose, layer }} />
+            <div className="switch layers" role="group" aria-label="Map colors">
+              <button aria-pressed={!layer} onClick={() => setLayer(false)}>
+                Report chance
+              </button>
+              <button aria-pressed={layer} onClick={() => setLayer(true)}>
+                vs. usual
+              </button>
+            </div>
             {previewPosition !== null && (
               <div className="forecast-preview" style={previewPosition}>
                 <div role="status">
@@ -864,29 +885,27 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
                   aria-label="Close area forecast"
                   onClick={() => setPreviewPosition(null)}
                 >
-                  ×
+                  <Icon name="close" />
                 </button>
               </div>
             )}
             <span className="gesture">Use two fingers to move the map</span>
           </div>
-          <div className="places">
-            <select aria-label="Jump to an Austin landmark" value="" onChange={e=>choose(+e.target.value)}>
-              <option value="" disabled>Jump to a landmark…</option>
-              {spots.map(s=><option key={s.name} value={s.index}>{s.name}</option>)}
-            </select>
-            {naming?<form onSubmit={e=>{
-              e.preventDefault();
-              const name=String(new FormData(e.currentTarget).get("name")).trim();
-              if(name)pin(name);
-            }}>
-              <input autoFocus aria-label="Place nickname" name="name" placeholder="Home, work…" maxLength={24} required pattern=".*\S.*"/>
-              <button>Save</button><button type="button" onClick={()=>setNaming(false)}>Cancel</button>
-            </form>:<button onClick={()=>pins[id]?pin():setNaming(true)}>{pins[id]?"★ Unpin":"☆ Pin this area"}</button>}
-            {Object.entries(pins).map(([key,name])=>{
-              const j=cells.findIndex(c=>c[3]===key);
-              return j>=0 && <button key={key} aria-pressed={i===j} onClick={()=>choose(j)}>{name} · {pct(chance[j])}</button>;
+          <div className="places" role="group" aria-label="Chance of at least one 311 report near these places">
+            <span>Odds of a report near</span>
+            {Object.entries(pins).map(([key, name]) => {
+              const j = cells.findIndex((c) => c[3] === key);
+              return j >= 0 && (
+                <button key={key} aria-pressed={i === j} onClick={() => jump(j)}>
+                  <Icon name="star" fill /> {name} <b>{pct(chance[j])}</b>
+                </button>
+              );
             })}
+            {spots.filter((s) => ["Zilker Park", "Mueller", "The Domain", "South Congress"].includes(s.name)).map(({ name, index }) => (
+              <button key={name} aria-pressed={i === index} onClick={() => jump(index, name)}>
+                {name} <b>{pct(chance[index])}</b>
+              </button>
+            ))}
           </div>
           <div className="legend">
             {(layer
@@ -906,9 +925,24 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
             ))}
           </div>
           <div className="radar-key">
-            {layer
-              ? "Spot a change in the weather. Colors show expected reports above or below the usual weekday count."
-              : "Pick a hexagon for the local forecast. Each one covers a little over two square miles. Warmer colors mean higher odds of at least one 311 report."}
+            <p>
+              {layer
+                ? "Spot a change in the weather. Colors show expected reports above or below the usual weekday count."
+                : "Pick a hexagon for the local forecast. Each one covers a little over two square miles. Warmer colors mean higher odds of at least one 311 report."}
+            </p>
+            <label className="opacity">
+              Opacity
+              <input
+                type="range"
+                aria-label="Honeycomb opacity"
+                min="0"
+                max="100"
+                value={opacity}
+                aria-valuetext={opacity + "%"}
+                onChange={(e) => setOpacity(e.target.valueAsNumber)}
+              />
+              <span>{opacity}%</span>
+            </label>
           </div>
         </div>
         <aside ref={outlookPanel} tabIndex={-1} aria-label="Local outlook">
@@ -916,8 +950,38 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
             <Icon name="pin" />
             Local outlook
           </div>
-          <h2>{place || title(compass)}</h2>
-          {place && <small>Surrounding hexagon · {title(compass)}</small>}
+          <h2 aria-live="polite">{place || title(compass)}</h2>
+          {hoods.length > 0 && (
+            <p className="covers">
+              {/^[aeiou]/.test(compass) ? "An " : "A "}
+              {compass} hexagon that covers parts of{" "}
+              {hoods.map((h, k) => (
+                <React.Fragment key={h.slug}>
+                  {k > 0 && (k === hoods.length - 1 ? " and " : ", ")}
+                  <a href={"/n/" + h.slug + "/"}>{h.name}</a>
+                </React.Fragment>
+              ))}
+              .
+            </p>
+          )}
+          {!hoods.length && place && (
+            <p className="covers">Surrounding hexagon · {title(compass)}</p>
+          )}
+          {naming ? (
+            <form className="naming" onSubmit={(e) => {
+              e.preventDefault();
+              const name = String(new FormData(e.currentTarget).get("name")).trim();
+              if (name) pin(name);
+            }}>
+              <input autoFocus aria-label="Place nickname" name="name" placeholder="Home, work…" maxLength={24} required pattern=".*\S.*" />
+              <button>Save</button>
+              <button type="button" onClick={() => setNaming(false)}>Cancel</button>
+            </form>
+          ) : (
+            <button className="pin" onClick={() => (pins[id] ? pin() : setNaming(true))}>
+              <Icon name="star" fill={!!pins[id]} /> {pins[id] ? "Unpin" : "Pin this area"}
+            </button>
+          )}
           <div className="cloud-line">
             <img src="/cloud.svg" width="140" height="104" alt="" />
             <span>{outlook(chance[i])}</span>
@@ -944,7 +1008,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
           </div>
           {areaTypes}
           {historyRows.length ? <div className="trend">
-            <div className="label">Last {historyRows.length} settled {historyRows.length===1?"day":"days"} · {historyRows.reduce((a,d)=>a+d.counts[i],0)} reports</div>
+            <div className="label">{historyRows.length===1 ? "Last settled day" : `Last ${historyRows.length} settled days`} · {historyRows.reduce((a,d)=>a+d.counts[i],0)} reports</div>
             <div>{historyRows.map(d=><span key={d.date} title={fmt(d.date)}>
               {d.counts[i]}<i style={{height:2+24*d.counts[i]/peak}}/>{fmt(d.date).split(",")[1]}
             </span>)}</div>
@@ -959,7 +1023,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
                   aria-current={i === cell ? "location" : undefined}
                   onClick={() => {
                     choose(cell);
-                    if (window.matchMedia("(max-width: 850px)").matches)
+                    if (narrow())
                       viewport.current?.scrollIntoView({ block: "start" });
                   }}
                 >
@@ -985,155 +1049,108 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, ch
       </div>
       {children}
       <div className="columns">
-        <section>
-          <div className="label">Citywide · First report after midnight</div>
-          <h2>The midnight showdown</h2>
-          {!show ? (
-            <>
-              <p>
-                Can you beat the forecast? Guess which kind of report lands first after midnight.
-              </p>
-              <select
-                aria-label="Your guess"
-                value={guess}
-                onChange={(e) => guessSet(e.target.value)}
-              >
-                <option value="">Pick a category</option>
-                {cats.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-              <button className="primary" onClick={() => reveal(true)}>
-                {guess ? "Lock in & reveal" : "Skip to reveal"}
-              </button>
-            </>
-          ) : (
-            <>
-              {guess && (
-                <p role="status">
-                  {r.actual != null && <strong>{guess === cats[r.actual]
-                    ? (rank(p)[0] === r.actual ? "You both nailed it!" : "You beat the forecast!")
-                    : (rank(p)[0] === r.actual ? "The forecast wins this round." : "A swing and a miss for both of you.")}</strong>}
-                  <br />Your pick · {guess}
-                  <br />Forecast pick · {cats[rank(p)[0]]}
-                </p>
-              )}
-              <CategoryOdds
-                cats={cats}
-                probabilities={p}
-                guess={guess}
-                actual={r.actual}
-              />
-              <p>
-                <b>
-                  {r.actual != null
-                    ? "Actual · " + cats[r.actual]
-                    : "Pending city data"}
-                </b>{" "}
-                {r.at && time(r.at)}
-              </p>
-            </>
-          )}
-          {prev && (
-            <p>
-              Last settled · {prev.date}
-              <br />
-              Called {cats[prev.top ?? rank(prev.next[0])[0]]} · Got {cats[prev.actual]}
-            </p>
-          )}
-        </section>
-        <section>
+        <Showdown key={r.date + live} {...{ r, cats, days, idx, live }} />
+        <section className="receipt">
           <div className="label">
             {live ? "Recorded forecast" : "Simulated issue"}
           </div>
           <h2>Behind the cloud</h2>
-          <a href={`/behind-the-cloud?view=${live ? "live" : "replay"}&date=${r.date}`}>How we made this forecast →</a>
-          <p>
-            Issued {time(r.issued)}
-            <br />
-            Forecast window {time(r.start)} – {time(r.end)}
-            <br />
-            History through {time(r.cutoff)} (exclusive)
-            <br />
-            {live
-              ? "Synced " + time(r.sync)
-              : "Simulations assume reports were available by noon the next day."}
+          <dl>
+            <div><dt>Issued</dt><dd>{time(r.issued)}</dd></div>
+            <div><dt>Covers</dt><dd>All day {fmt(r.date)}</dd></div>
+            <div><dt>Uses reports before</dt><dd>{time(r.cutoff)}</dd></div>
+            {live && <div><dt>Synced</dt><dd>{time(r.sync)}</dd></div>}
+          </dl>
+          {!live && <p>Simulations assume reports were available by noon the next day.</p>}
+          <p className="links">
+            <a href={`/behind-the-cloud?view=${live ? "live" : "replay"}&date=${r.date}`}>How we made this forecast →</a>
+            <a
+              href={
+                "data:application/json;charset=utf-8," +
+                encodeURIComponent(JSON.stringify(r))
+              }
+              download={r.date + ".json"}
+            >
+              Download this call ↓
+            </a>
           </p>
-          <a
-            href={
-              "data:application/json;charset=utf-8," +
-              encodeURIComponent(JSON.stringify(r))
-            }
-            download={r.date + ".json"}
-          >
-            Download this call ↓
-          </a>
         </section>
       </div>
     </>
   );
 }
+// Keyed by date, so each day starts with a fresh guess.
+function Showdown({ r, cats, days, idx, live }) {
+  const [guess, guessSet] = useState(""),
+    [show, reveal] = useState(live);
+  const p = r.next[0],
+    prev = days
+      .slice(0, idx)
+      .reverse()
+      .find((d) => d.actual != null);
+  return (
+    <section className="showdown">
+      <div className="label">Citywide · First report after midnight</div>
+      <h2>The midnight showdown</h2>
+      {!show ? (
+        <>
+          <p>
+            Can you beat the forecast? Guess which kind of report lands first after midnight.
+          </p>
+          <div className="guess">
+            <select
+              aria-label="Your guess"
+              value={guess}
+              onChange={(e) => guessSet(e.target.value)}
+            >
+              <option value="">Pick a category</option>
+              {cats.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <button className="primary" onClick={() => reveal(true)}>
+              {guess ? "Lock in & reveal" : "Skip to reveal"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          {guess && (
+            <p role="status">
+              {r.actual != null && <strong>{guess === cats[r.actual]
+                ? (rank(p)[0] === r.actual ? "You both nailed it!" : "You beat the forecast!")
+                : (rank(p)[0] === r.actual ? "The forecast wins this round." : "A swing and a miss for both of you.")}</strong>}
+              <br />Your pick · {guess}
+              <br />Forecast pick · {cats[rank(p)[0]]}
+            </p>
+          )}
+          <CategoryOdds
+            cats={cats}
+            probabilities={p}
+            guess={guess}
+            actual={r.actual}
+          />
+          <p>
+            <b>
+              {r.actual != null
+                ? "Actual · " + cats[r.actual]
+                : "Pending city data"}
+            </b>{" "}
+            {r.at && time(r.at)}
+          </p>
+        </>
+      )}
+      {prev && (
+        <p>
+          Last settled · {fmt(prev.date)}
+          <br />
+          Called {cats[prev.top ?? rank(prev.next[0])[0]]} · Got {cats[prev.actual]}
+        </p>
+      )}
+    </section>
+  );
+}
 const params = new URLSearchParams(location.search);
-const paths = {
-  lab: "M9 3h6M10 3v7L3 20q0 1 2 1h14q2 0 2-1l-7-10V3M7 15h10",
-  rise: "M2 18l7-8 5 4 8-9 M15 5h7v7",
-  fall: "M2 6l7 8 5-4 8 9 M15 19h7v-7",
-  check: "M3 12l6 6L21 5",
-  chevron: "M9 6l6 6-6 6",
-  pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
-  map: "M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17",
-  date: "M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4",
-  share: "M12 15V2 M7 7l5-5 5 5 M4 12v9h16v-9",
-  stats: "M4 20v-7 M11 20V4 M18 20V9",
-  light:
-    "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2 M12 21v2 M1 12h2 M21 12h2 M4 4l1.5 1.5 M18.5 18.5L20 20 M20 4l-1.5 1.5 M5.5 18.5 4 20",
-  dark: "M21 14A10 10 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z",
-  system: "M2 4h20v13H2z M12 17v4 M8 21h8",
-};
-function Icon({ name }: { name: keyof typeof paths }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
-}
-function Theme() {
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem("theme");
-    return saved === "light" || saved === "dark" ? saved : "system";
-  });
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-  return (
-    <label className="theme">
-      <Icon name={theme as keyof typeof paths} />
-      <span>{title(theme)}</span>
-      <select
-        aria-label="Theme"
-        value={theme}
-        onChange={(e) => setTheme(e.target.value)}
-      >
-        {["system", "light", "dark"].map((t) => (
-          <option key={t} value={t}>
-            {title(t)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 function Drift({ rows, live }) {
   const version = rows.at(-1)?.version;
   const windows = drift(rows, version);
@@ -1142,7 +1159,7 @@ function Drift({ rows, live }) {
   return (
     <section className="drift">
       <h3>Forecast drift</h3>
-      <p>{live ? "Live" : "Historical replay"} · {version} {last && "through " + last.date}</p>
+      <p>{live ? "Live" : "Historical replay"} · {version} {last && "through " + fmt(last.date)}</p>
       {windows.length ? <>
         <div style={{overflowX:"auto"}}>
           <table>
@@ -1162,25 +1179,64 @@ function Drift({ rows, live }) {
   );
 }
 
+function Explore({ count }) {
+  return (
+    <section className="explore" aria-labelledby="explore">
+      <h2 id="explore">More complaints, sorted</h2>
+      <div>
+        <a href="/wrapped/">
+          <img src="/wrapped/cards/austin.png" width="1200" height="630" alt="" loading="lazy" />
+          <strong>311 Wrapped 2026</strong>
+          <span>Austin’s year in street reports, with a card to share for every neighborhood we cover.</span>
+        </a>
+        <a href="/n/">
+          <svg viewBox="0 0 400 210" aria-hidden="true">
+            {Array.from({ length: 45 }, (_, k) => {
+              const row = Math.floor(k / 9), x = (k % 9) * 52 + (row % 2) * 26 - 8, y = row * 45 + 14;
+              const near = Math.max(0, 1 - Math.hypot(x - 260, (y - 150) * 1.2) / 270);
+              return <path key={k} fillOpacity={0.1 + 0.85 * near * near} d={`M${x} ${y - 30}l26 15v30l-26 15-26-15v-30z`} />;
+            })}
+            <path className="on" d="M200 74l26 15v30l-26 15-26-15v-30z" />
+          </svg>
+          <strong>Your neighborhood’s record</strong>
+          <span>
+            Two years of reports by month and type
+            {count > 0 && `, for ${count} Austin neighborhoods`}.
+          </span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function App() {
   const [archiveSize, showMore] = useState(40);
   const [live, mode] = useState(params.get("view") === "live"),
     [data, load] = useState<any>(),
     [idx, setIdx] = useState(-1),
-    [call, setCall] = useState<any>(),
-    [err, error] = useState(false);
+    // The forecast on screen. It stays up until the next one has loaded.
+    [shown, show] = useState<{ live: boolean; r: any }>(),
+    [failed, fail] = useState(""),
+    [attempt, retry] = useState(0);
   useEffect(() => {
+    if (data) return;
+    fail("");
     Promise.all([
       get("/replay/dashboard.json"),
       get("/api/live").catch(() => ({ days: [], scores: [], error: true })),
+      get("/replay/places.json").catch(() => []),
     ])
-      .then(([a, c]) => {
-        if (!params.has("view") && c.days.length) mode(true);
-        load({ ...a, live: { ...c, diagnostics: monitor(c.days, true) } });
+      .then(([a, c, places]) => {
+        const on = params.has("view") ? params.get("view") === "live" : c.days.length > 0;
+        mode(on);
+        // Set the linked day with the data, so the latest day never shows first.
+        setIdx((on ? c : a).days.findIndex((v) => v.date === params.get("date")));
+        load({ ...a, places, live: { ...c, diagnostics: monitor(c.days, true) } });
       })
-      .catch(() => error(true));
-  }, []);
-  const days = (live ? data?.live.days : data?.days) || [],
+      .catch(() => fail("the forecast"));
+  }, [attempt]);
+  const series = (on: boolean) => (on ? data?.live.days : data?.days) || [];
+  const days = series(live),
     last = days.length - 1,
     n = idx < 0 ? last : idx,
     d = days[n]?.date;
@@ -1191,34 +1247,37 @@ function App() {
       return;
     }
     let valid = true;
-    setCall(null);
+    fail("");
     history.replaceState(
       null,
       "",
       "?view=" + (live ? "live" : "replay") + "&date=" + d,
     );
-    if (live) setCall(days[n]);
+    if (live) show({ live, r: days[n] });
     else
       get("/replay/" + d + ".json")
-        .then((v) => {
-          if (valid) setCall(v);
+        .then((r) => {
+          if (valid) show({ live, r });
         })
-        .catch(() => error(true));
+        .catch(() => {
+          if (valid) fail(fmt(d));
+        });
     return () => {
       valid = false;
     };
-  }, [d, live]);
-  useEffect(() => {
-    if (data && params.has("date"))
-      setIdx(days.findIndex((v) => v.date === params.get("date")));
-  }, [data]);
-  const diagnostics = (live ? data?.live : data)?.diagnostics ?? [];
-  const interval = diagnostics[n];
+  }, [d, live, attempt]);
+  const feed = data?.live;
+  // Everything about the forecast on screen comes from its own series.
+  const call = d ? shown?.r : null,
+    on = !!shown?.live,
+    run = series(on),
+    at = call ? run.findIndex((v) => v.date === call.date) : -1,
+    current = !!call && call.date === d && on === live;
+  const interval = (on ? feed : data)?.diagnostics?.[at];
   // A pending day has no result yet, so point to the latest one that does.
   const lastScored =
-    live && d && !days[n].counts && recent(days.map(totals), d).focus;
-  const feed = data?.live,
-    scores = live ? feed?.scores : data?.scores,
+    on && call && !call.counts && recent(run.map(totals), call.date).focus;
+  const scores = live ? feed?.scores : data?.scores,
     score = scores?.find(
       (v) => v.period === (live ? "live" : d?.slice(0, 4)),
     );
@@ -1227,9 +1286,8 @@ function App() {
     (Date.now() / 1000 - feed.sync > 86400 ||
       Date.now() / 1000 - feed.water > 129600);
   const shareRef = useRef<() => void>(null);
-  const note =
-    data &&
-    (live
+  const note = (on: boolean) =>
+    on
       ? feed.error
         ? "Live feed unavailable"
         : (stale ? "Stale feed · " : "") +
@@ -1240,32 +1298,32 @@ function App() {
           " · Twice-daily city batches. Results wait at least " +
           (feed.allowHours || 72) +
           " hours after the day ends."
-      : "We estimate when reports became available because the city’s original publication times are unknown.");
+      : "We estimate when reports became available because the city’s original publication times are unknown.";
+  const go = (i: number) => setIdx(i);
+  const revisit = (i: number) => {
+    setIdx(i);
+    window.scrollTo(0, 0);
+  };
+  const problem = failed && (
+    <div className="problem" role="alert">
+      <span>Couldn’t load {failed}.</span>
+      <button onClick={() => retry(attempt + 1)}>Try again</button>
+    </div>
+  );
   return (
     <>
-      <header>
-        <div>
-          <a className="brand" href="/">
-            <Logo />
-            Mostly Complainty
-          </a>
-          <a href="/behind-the-cloud" aria-label="Behind the Cloud"><Icon name="lab" />Behind the Cloud</a>
-          <a href="#scorecard" aria-label="Track record">
-            <Icon name="stats" />
-            Track record
-          </a>
-          <Theme />
-          <button
-            className="share"
-            aria-label="Share forecast"
-            disabled={!call || call.date !== d}
-            onClick={() => shareRef.current?.()}
-          >
-            <Icon name="share" />
-            <span>Share forecast</span>
-          </button>
-        </div>
-      </header>
+      <Header>
+        <button
+          className="share"
+          aria-label="Share forecast"
+          disabled={!current}
+          onClick={() => shareRef.current?.()}
+        >
+          <Icon name="share" />
+          <span>Share forecast</span>
+        </button>
+      </Header>
+      <main id="main" className="home" tabIndex={-1}>
       <div className="sky">
         <div>
           <div className="label">
@@ -1275,124 +1333,86 @@ function App() {
           <p className="intro">
             311 is where Austin reports potholes, dead traffic signals and bad
             parking. We predict how many reports will come in each day, and
-            where. Then we check our work against the city’s records.
+            where. Then we <a href="#scorecard">check our work</a> against the
+            city’s records.
+          </p>
+          <p className="why">
+            <strong>Why?</strong> Uh, hey look, a tree is blocking the sidewalk.{" "}
+            <img src="/tree.svg" width="160" height="98" alt="" />
           </p>
           <Forecaster date={d} />
           <div className="daily-total" aria-live="polite">
-            {call && call.date === d ? (
+            {call ? (
               <>
                 <strong>{Math.round(call.maps[3].reduce((a, b) => a + b, 0))}</strong>
                 <span>reports expected citywide
                   <small>
-                    {Math.round(call.maps[1].reduce((a, b) => a + b, 0))} typical for a {new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })}
-                    {call.counts && <> · <b>{call.counts.reduce((a, b) => a + b, 0)} reported</b></>}
+                    {on ? "Live forecast" : "Simulated forecast"}
+                    {on && nearby(call.date) && " for " + nearby(call.date).toLowerCase()} · {fmt(call.date)}
                   </small>
                   {interval?.range && (
                     <small>Likely range {interval.range.join("–")} · {pct(spec.interval.level)} prediction interval</small>
                   )}
+                </span>
+                <span className="facts">
+                  <small>
+                    {Math.round(call.maps[1].reduce((a, b) => a + b, 0))} typical for a {new Date(call.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })}
+                  </small>
+                  {call.counts && <small><b>{call.counts.reduce((a, b) => a + b, 0)} reported</b></small>}
                   {lastScored && (
                     <small>
-                      <a href="#scorecard">Last scored day</a> · We said {lastScored.expected}, Austin filed {lastScored.count}
+                      <a href="#scorecard">Last scored day</a>{" "}
+                      <span>We said {lastScored.expected}, Austin filed {lastScored.count}</span>
                     </small>
                   )}
-                  <small>{live ? "Live forecast" : "Simulated forecast"} · {fmt(d)}</small>
                 </span>
               </>
             ) : data && !d ? "Waiting for the first forecast" : null}
           </div>
         </div>
       </div>
-      <main>
-        <nav aria-label="Forecast type and date">
-          <div className="switch">
-            {["Past simulations", "Live forecasts"].map((s, i) => (
-              <button
-                key={s}
-                aria-pressed={live === !!i}
-                onClick={() => {
-                  if (live === !!i) return;
-                  mode(!!i);
-                  setIdx(-1);
-                }}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-          {d && (
-            <div className="scrub">
-              <button
-                aria-label="Previous day"
-                disabled={n === 0}
-                onClick={() => setIdx(n - 1)}
-              >
-                ‹
-              </button>
-              <strong>
-                <Icon name="date" />
-                {fmt(d)}
-              </strong>
-              <button
-                aria-label="Next day"
-                disabled={n === last}
-                onClick={() => setIdx(n + 1)}
-              >
-                ›
-              </button>
-              {last > 0 && <input
-                aria-valuetext={fmt(d)}
-                aria-label="Forecast date"
-                type="range"
-                min="0"
-                max={last}
-                value={n}
-                onChange={(e) => setIdx(+e.target.value)}
-              />}
-            </div>
-          )}
-        </nav>
-        {d && (
-          <p className="forecast-context">
-            {live
-              ? "We publish each forecast before the day starts and score it once the city releases the reports."
-              : "Pick a date to compare what the model would have predicted with what Austin reported that day."}
-          </p>
-        )}
-        {err ? (
-          <p>Couldn’t load this forecast. Refresh to retry.</p>
-        ) : !data ? (
-          <p>Loading the station…</p>
+      <div className="page">
+        {!data ? (
+          problem || <div className="radar-loading" role="status">Loading the station…</div>
         ) : (
           <>
+            <Days
+              {...{ days, n, live, go }}
+              setLive={(value: boolean) => {
+                mode(value);
+                setIdx(-1);
+              }}
+            />
+            {problem}
             {d ? (
-              <>
-                {!call || call.date !== d ? (
-                  <div className="radar-loading" role="status">Loading the radar…</div>
-                ) : (
+              !call ? (
+                !failed && <div className="radar-loading" role="status">Loading the radar…</div>
+              ) : (
+                <div className="forecast" aria-busy={!current && !failed}>
                   <Board
-                    key={d}
                     {...{
                       r: call,
                       cats: data.cats,
                       recentDays: data.recentDays,
                       cells: data.cells,
-                      days,
-                      idx: n,
-                      live,
-                      note,
+                      places: data.places,
+                      days: run,
+                      idx: at,
+                      live: on,
+                      note: note(on),
                       shareRef,
                     }}
                   >
                     <Scorecard
-                      {...{ call, days, live, replay: data, cats: data.cats, fmt }}
+                      {...{ call, days: run, live: on, replay: data, cats: data.cats, fmt }}
                       allowHours={feed.allowHours}
                     />
                   </Board>
-                )}
-              </>
+                </div>
+              )
             ) : (
               <section>
-                <p>{note}</p>
+                <p>{note(live)}</p>
                 <h2>Waiting for the first live forecast</h2>
                 <p>
                   We aim for the {(feed.issueHour || 20) - 12} PM Central hour
@@ -1403,13 +1423,11 @@ function App() {
             {live && feed && !feed.error && (
               <HolidayBet
                 feed={feed}
-                open={(date: string) => {
-                  setIdx(days.findIndex((v) => v.date === date));
-                  window.scrollTo(0, 0);
-                }}
+                open={(date: string) => revisit(days.findIndex((v) => v.date === date))}
               />
             )}
             <Rumble format={fmt} />
+            <Explore count={data.places.length} />
             <div id="record">
               <h2>For the stats nerds</h2>
               <p>Every score we keep, how the competing models compare, and every past forecast.</p>
@@ -1418,56 +1436,43 @@ function App() {
               ) : live && feed && !feed.error ? (
                 <p className="accuracy">Live accuracy will appear once the city’s records are in.</p>
               ) : null}
-              <Drift rows={diagnostics} live={live} />
+              <Drift rows={(live ? feed : data).diagnostics ?? []} live={live} />
               {live && feed.comparison && (
                 <Comparison record={feed.comparison} />
               )}
-            </div>
-            <div className="columns">
               <Score score={score} />
               <section>
                 <h2>{live ? "Live forecast" : "Simulation"} archive</h2>
-                <p>Every midnight guess, including the faceplants. Pick a date to revisit the forecast.</p>
+                <p>
+                  Every midnight guess, including the faceplants. Pick a date to revisit the forecast
+                  and download its full predictions.{" "}
+                  {!live && "Simulation scores cover the selected year. We used 2025 for validation and explored the 2026 data during development."}
+                </p>
                 <div className="archive">
                   {days
                     .slice(-archiveSize)
                     .reverse()
                     .map((row, offset) => {
-                      const i = last - offset;
                       const c = row.top ?? rank(row.next[0])[0];
+                      const result = row.actual == null ? "Pending" : row.actual === c ? "Hit" : "Miss";
                       return (
-                        <button
-                          key={row.date}
-                          onClick={() => {
-                            setIdx(i);
-                            window.scrollTo(0, 0);
-                          }}
-                        >
-                          <b>{row.date}</b>{" "}
-                          <span>
-                            {data.cats[row.actual] || "Awaiting results"}
-                          </span>
-                          <strong>
-                            {row.actual == null
-                              ? "Pending"
-                              : row.actual === c
-                                ? "Hit"
-                                : "Miss"}
-                          </strong>
+                        <button key={row.date} data-date={row.date} onClick={() => revisit(last - offset)}>
+                          <b>{fmt(row.date)}</b>
+                          <strong data-result={result}>{result}</strong>
+                          <span>{data.cats[row.actual] || "Awaiting results"}</span>
                         </button>
                       );
                     })}
                   {days.length > archiveSize && (
-                    <button onClick={() => showMore(archiveSize + 100)}>
+                    <button className="more" onClick={() => showMore(archiveSize + 100)}>
                       Show earlier dates ↓
                     </button>
                   )}
                 </div>
-                <p>
+                <p className="links">
                   <a download href={live ? "/api/live" : "/forecasts.json.gz"}>
                     Full archive ↓
-                  </a>{" "}
-                  ·{" "}
+                  </a>
                   <a
                     download="scores.json"
                     href={
@@ -1481,25 +1486,13 @@ function App() {
                 {live && feed.missed?.length > 0 && (
                   <p>Missed dates · {feed.missed.join(", ")}</p>
                 )}
-                <p>
-                  Choose a day to download full predictions. {!live && (
-                    <>Simulation scores cover the selected year. We used 2025 for validation and explored the 2026 data during development.</>
-                  )}
-                </p>
               </section>
             </div>
-            <p className="fine">
-              Based on{" "}
-              <a href="https://data.austintexas.gov/d/38mr-dwji">
-                City of Austin 311 data
-              </a>
-              . Counts include reports marked duplicate. Reporting patterns
-              cannot establish violations, repairs or neighborhood quality.
-              Independent project. <a href="/n/">Report history by neighborhood</a> · <a href="/wrapped/">311 Wrapped 2026</a>
-            </p>
           </>
         )}
+      </div>
       </main>
+      <Footer />
     </>
   );
 }
@@ -1515,12 +1508,9 @@ if (methodsPage)
   document.querySelector('meta[name="description"]')?.setAttribute("content",
     "How the Austin 311 forecast is built: inputs, training, scoring against a simple baseline, and the full archive of past predictions.");
 createRoot(document.getElementById("root")!).render(methodsPage ? <>
-  <header><div>
-    <a className="brand" href="/"><Logo />Mostly Complainty</a>
-    <a href="/" aria-label="Forecast"><Icon name="map" />Forecast</a>
-    <Theme />
-  </div></header>
-  <React.Suspense fallback={<main>Opening the forecast archive…</main>}>
+  <Header />
+  <React.Suspense fallback={<main id="main" tabIndex={-1}>Opening the forecast archive…</main>}>
     <Methods {...{get, time, rank, color, Comparison}} />
   </React.Suspense>
+  <Footer />
 </> : <App />);

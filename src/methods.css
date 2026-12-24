@@ -509,6 +509,7 @@ main.methods {
 .trialPanel .missed { --status: var(--accent); }
 .trialPanel tbody tr:first-child { color: var(--forest); font-weight: 700; }
 .trialPanel small { display: block; margin-top: 16px; color: var(--muted); }
+.trialPanel .labrow { display: flex }
 @media (max-width: 380px) {
   .trialPanel table { font-size: 12px; }
   .trialPanel details { padding-inline: 0; }

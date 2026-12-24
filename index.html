@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Same line as THEME in src/site.mjs. -->
+    <script>try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+    <meta name="theme-color" content="#f8f5ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151f1c" media="(prefers-color-scheme: dark)" />
     <link rel="preconnect" href="https://tile.openstreetmap.org" />
     <link rel="preload" as="fetch" href="/replay/dashboard.json" crossorigin />
     <link
@@ -46,9 +50,13 @@
       property="og:description"
       content="Daily odds that each Austin neighborhood files a 311 Transportation and Public Works report, scored against what actually came in."
     />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://mostly-complainty.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mostly Complainty. Will your neighborhood call 311? An angry storm cloud over the Austin skyline." />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body style="margin: 0">
+  <body>
     <div id="root"></div>
     <noscript>Mostly Complainty forecasts where Austin 311 Transportation and Public Works reports will arrive each day. Enable JavaScript to see the map.</noscript>
     <script type="module" src="/src/main.tsx"></script>

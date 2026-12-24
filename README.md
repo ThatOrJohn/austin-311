@@ -8,7 +8,13 @@ Two daily bets on incoming Transportation and Public Works reports. Forecasts de
 
 Open `/?game=rumble` to play Grumble Rumble. Each Austin calendar day seeds five pairs from the historical replay. The goal is to pick the day with more citywide reports. Each card shows the rounded forecast and the most reported category with its observed count as a clue. The cloud always picks the higher forecast. The deck excludes ties in either measure and uses each date at most once per game. The build generates `public/replay/deck.json` from the same aggregate archive as the dashboard.
 
-The landmark menu selects the closest grid center. Counts and probabilities apply to the entire hexagon. The recent chart uses up to seven earlier settled dates in the selected live or replay series. Game answers, streak history and named pins stay in browser storage. A shared forecast identifies a hexagon without sharing its nickname.
+"Find your neighborhood" lists the 65 planning areas and a few landmarks. A planning area selects the hexagon that holds the most of it, and a landmark selects the closest grid center. "Near me" selects the closest grid center to the visitor, whose location stays in the browser. Counts and probabilities apply to the entire hexagon. The recent chart uses up to seven earlier settled dates in the selected live or replay series. Game answers, streak history and named pins stay in browser storage. A shared forecast identifies a hexagon without sharing its nickname.
+
+## Site layout
+
+`src/site.mjs` and `src/shell.css` hold the navigation, footer, colors and type for every page. `src/Shell.tsx` renders them in the app and `pages.mjs` writes them into the static pages, so change them there once. The build copies the fonts the static pages use to `public/fonts/`. `public/og.png` is the default share image, a committed file that nothing regenerates.
+
+`src/Days.tsx` shows one week of forecasts at a time, counted back from the latest day. The map draws its hexagons once and recolors them when the day changes. The current forecast stays on screen until the next one loads.
 
 ## Homepage scorecard
 
@@ -16,7 +22,7 @@ Below the map, `src/Scorecard.tsx` compares the citywide forecast with what Aust
 
 ## Neighborhood pages
 
-The build writes static pages to `public/n/` and `public/sitemap.xml` with `pages.mjs`, after `unpack.mjs`. Each City of Austin neighborhood planning area gets a page for the hexagons that hold at least 10% of it. Pages show settled report counts and historical replay accuracy from the public archive, and link to the map for tomorrow's odds. They carry no live forecast. `neighborhoods.json` records each planning area's share of every grid hexagon. To refresh it after the City revises boundaries or grid.json changes, run `.venv/bin/python neighborhoods.py`. Planning areas cover the central city and a few outer areas, so most hexagons have no page.
+The build writes static pages to `public/n/` and `public/sitemap.xml` with `pages.mjs`, after `unpack.mjs`. Each City of Austin neighborhood planning area gets a page for the hexagons that hold at least 10% of it. Pages show settled report counts and historical replay accuracy from the public archive, and link to the map for tomorrow's odds. They carry no live forecast. `neighborhoods.json` records each planning area's share of every grid hexagon. To refresh it after the City revises boundaries or grid.json changes, run `.venv/bin/python neighborhoods.py`. The index at `/n/` can be filtered by name and sorted by reports. `public/replay/places.json` lists each area's hexagons for the homepage menu. Planning areas cover the central city and a few outer areas, so most hexagons have no page.
 
 ## 311 Wrapped
 
@@ -61,9 +67,10 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python replay.py
 .venv/bin/python tests/holiday_browser.py http://127.0.0.1:4173
 .venv/bin/python tests/wrapped_browser.py http://127.0.0.1:4173
 .venv/bin/python tests/scorecard_browser.py http://127.0.0.1:4173
+.venv/bin/python tests/site_browser.py http://127.0.0.1:4173
 ```
 
-Run the last five lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
+Run the last six lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
 
 ```sh
 .venv/bin/python pipeline.py run

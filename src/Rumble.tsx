@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Icon } from "./Shell";
 
 type Day = {
   date: string;
@@ -138,7 +139,7 @@ function Game({ date, modal, format }) {
           onClick={() => modal.current.close()}
           aria-label="Close game"
         >
-          ×
+          <Icon name="close" />
         </button>
         <img src="/cone.svg" width="94" alt="" />
         <div className="label">Grumble Rumble · {format(date)}</div>
