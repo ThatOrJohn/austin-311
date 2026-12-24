@@ -131,6 +131,17 @@ For n errors, the rolling conformal radius is the error at ascending rank ceil(0
 
 The track record uses the latest version in the chosen feed, independent of the selected date. Windows of 7, 30 and 90 settled calls skip pending or missing dates. Change subtracts the preceding equal window’s citywide MAE when available. Bias averages forecast minus actual. Brier averages mapped cell errors. Coverage excludes warm-up calls. Corrections update these descriptive metrics without changing earlier issue-time inputs. No alert threshold or automatic model change applies.
 
+## Homepage scorecard
+
+[The homepage scorecard](../src/totals.mjs) sums each day's count predictions and reports, including unmapped ones. Daily misses compare the rounded forecast with the count. The long-run averages use unrounded forecasts. The comparison guess is the usual weekday total from the same call.
+
+| Historical simulation | Days | Mean reports | Mean miss | Usual-weekday miss |
+|---|---:|---:|---:|---:|
+| 2025 | 365 | 201.9 | 33.4 | 36.1 |
+| Jan 1 – Dec 18, 2026 | 352 | 222.6 | 29.4 | 40.2 |
+
+We used 2025 for validation and explored 2026 during development, so neither row is a prospective result. Live view shows these simulations, labeled, until enough live days have results: seven for the chart and 30 for the average. Live averages cover all published versions and use the latest corrections.
+
 ## Holiday totals
 
 v1 has no holiday input. From December 23, 2026 through January 15, 2027, the live page sets its citywide totals beside the holidays + weather challenger for Christmas and New Year’s. See the [holiday bet](feature-replay.md#holiday-bet) for the rules and the simulated history. Production forecasts are unchanged.

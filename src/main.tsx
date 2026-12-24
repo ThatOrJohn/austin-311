@@ -10,6 +10,8 @@ import "@fontsource/barlow-condensed/800-italic.css";
 import "./style.css";
 import { Rumble } from "./Rumble";
 import { HolidayBet } from "./HolidayBet";
+import { Scorecard } from "./Scorecard";
+import { totals, recent } from "./totals.mjs";
 
 const pct = (v: number) =>
   v > 0 && v < 0.005
@@ -584,7 +586,7 @@ const landmarks = [
   ["Airport",30.202,-97.667],["Q2 Stadium",30.388,-97.719],
   ["Southpark Meadows",30.162,-97.792],["Lakeline",30.47,-97.796],
 ] as const;
-function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) {
+function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, children }) {
   const [opacity, setOpacity] = useState(() => {
     const saved = Number(localStorage.getItem("hexOpacity") ?? 42);
     return saved >= 0 && saved <= 100 ? saved : 42;
@@ -906,7 +908,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
           <div className="radar-key">
             {layer
               ? "Spot a change in the weather. Colors show expected reports above or below the usual weekday count."
-              : "Pick a hexagon for the local forecast. Warmer colors mean higher odds of at least one 311 report."}
+              : "Pick a hexagon for the local forecast. Each one covers a little over two square miles. Warmer colors mean higher odds of at least one 311 report."}
           </div>
         </div>
         <aside ref={outlookPanel} tabIndex={-1} aria-label="Local outlook">
@@ -981,6 +983,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays }) 
         {note} Citywide totals include {mean.at(-1).toFixed(1)} expected reports
         outside the grid or without a location.
       </div>
+      {children}
       <div className="columns">
         <section>
           <div className="label">Citywide · First report after midnight</div>
@@ -1211,6 +1214,9 @@ function App() {
   }, [data]);
   const diagnostics = (live ? data?.live : data)?.diagnostics ?? [];
   const interval = diagnostics[n];
+  // A pending day has no result yet, so point to the latest one that does.
+  const lastScored =
+    live && d && !days[n].counts && recent(days.map(totals), d).focus;
   const feed = data?.live,
     scores = live ? feed?.scores : data?.scores,
     score = scores?.find(
@@ -1244,7 +1250,7 @@ function App() {
             Mostly Complainty
           </a>
           <a href="/behind-the-cloud" aria-label="Behind the Cloud"><Icon name="lab" />Behind the Cloud</a>
-          <a href="#record">
+          <a href="#scorecard" aria-label="Track record">
             <Icon name="stats" />
             Track record
           </a>
@@ -1267,9 +1273,9 @@ function App() {
           </div>
           <h1>Will your neighborhood <em>call 311?</em></h1>
           <p className="intro">
-            From potholes to parking complaints, we predict where Austin will
-            report street problems each day. Pick your area on the map, then
-            see how close we got when the city posts the results.
+            311 is where Austin reports potholes, dead traffic signals and bad
+            parking. We predict how many reports will come in each day, and
+            where. Then we check our work against the city’s records.
           </p>
           <Forecaster date={d} />
           <div className="daily-total" aria-live="polite">
@@ -1281,9 +1287,14 @@ function App() {
                     {Math.round(call.maps[1].reduce((a, b) => a + b, 0))} typical for a {new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })}
                     {call.counts && <> · <b>{call.counts.reduce((a, b) => a + b, 0)} reported</b></>}
                   </small>
-                  <small>{interval?.range
-                    ? pct(spec.interval.level) + " prediction interval · " + interval.range.join("–") + " reports"
-                    : "Range warming up · " + (interval?.n ?? 0) + "/" + spec.interval.minimum + " prior results"}</small>
+                  {interval?.range && (
+                    <small>Likely range {interval.range.join("–")} · {pct(spec.interval.level)} prediction interval</small>
+                  )}
+                  {lastScored && (
+                    <small>
+                      <a href="#scorecard">Last scored day</a> · We said {lastScored.expected}, Austin filed {lastScored.count}
+                    </small>
+                  )}
                   <small>{live ? "Live forecast" : "Simulated forecast"} · {fmt(d)}</small>
                 </span>
               </>
@@ -1371,7 +1382,12 @@ function App() {
                       note,
                       shareRef,
                     }}
-                  />
+                  >
+                    <Scorecard
+                      {...{ call, days, live, replay: data, cats: data.cats, fmt }}
+                      allowHours={feed.allowHours}
+                    />
+                  </Board>
                 )}
               </>
             ) : (
@@ -1395,6 +1411,8 @@ function App() {
             )}
             <Rumble format={fmt} />
             <div id="record">
+              <h2>For the stats nerds</h2>
+              <p>Every score we keep, how the competing models compare, and every past forecast.</p>
               {score ? (
                 <Accuracy score={score} />
               ) : live && feed && !feed.error ? (
