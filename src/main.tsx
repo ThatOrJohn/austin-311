@@ -1477,7 +1477,7 @@ function App() {
               </a>
               . Counts include reports marked duplicate. Reporting patterns
               cannot establish violations, repairs or neighborhood quality.
-              Independent project. <a href="/n/">Report history by neighborhood</a>
+              Independent project. <a href="/n/">Report history by neighborhood</a> · <a href="/wrapped/">311 Wrapped 2026</a>
             </p>
           </>
         )}

@@ -14,6 +14,12 @@ The landmark menu selects the closest grid center. Counts and probabilities appl
 
 The build writes static pages to `public/n/` and `public/sitemap.xml` with `pages.mjs`, after `unpack.mjs`. Each City of Austin neighborhood planning area gets a page for the hexagons that hold at least 10% of it. Pages show settled report counts and historical replay accuracy from the public archive, and link to the map for tomorrow's odds. They carry no live forecast. `neighborhoods.json` records each planning area's share of every grid hexagon. To refresh it after the City revises boundaries or grid.json changes, run `.venv/bin/python neighborhoods.py`. Planning areas cover the central city and a few outer areas, so most hexagons have no page.
 
+## 311 Wrapped
+
+The same build writes `public/wrapped/` from `wrapped.mjs`: a citywide page at `/wrapped/` and one page for each neighborhood. Every page compares January 1 – December 18 in 2025 and 2026 and leads with the category whose count changed most. Categories with fewer than 100 reports in 2025 show counts without a percentage. Other never leads a card. Neither does Construction & permits, because the City replaced its lane closure request type with work zone activations in late 2025.
+
+The share images in `public/wrapped/cards/` are committed, since the Vercel build has no browser. After changing the figures or the card design, build, start the preview and run `.venv/bin/python wrapped_cards.py http://127.0.0.1:4173`. Then build again. `node --test tests/wrapped.test.mjs` fails if the images no longer match the figures. It does not detect design changes.
+
 ## Dashboard performance
 
 The build derives `public/replay/dashboard.json` from the public archive. It combines the map grid, scores, top predictions and outcomes, and seven days of counts and expected values for the default replay chart. The full archive and per-date downloads remain available. The archive initially renders 40 dates and adds up to 100 at a time.
@@ -49,9 +55,10 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python replay.py
 .venv/bin/python tests/browser.py http://127.0.0.1:4173
 .venv/bin/python tests/rumble.py http://127.0.0.1:4173
 .venv/bin/python tests/holiday_browser.py http://127.0.0.1:4173
+.venv/bin/python tests/wrapped_browser.py http://127.0.0.1:4173
 ```
 
-Run the last three lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
+Run the last four lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
 
 ```sh
 .venv/bin/python pipeline.py run
@@ -127,7 +134,7 @@ After npm run build, run `node tests/methods.mjs` for rendering checks and `.ven
 The dashboard shows citywide 80% prediction intervals and rolling drift metrics. See [interval coverage](docs/models.md#citywide-intervals-and-drift) and [historical model comparisons](docs/models.md#count-experiments). Run the monitor tests with the methodology suite. To repeat the offline comparison after seed.py, install the analysis-only dependency in the local environment.
 
 ```sh
-node --test tests/monitor.test.mjs tests/holidays.test.mjs
+node --test tests/monitor.test.mjs tests/holidays.test.mjs tests/wrapped.test.mjs
 .venv/bin/python -m pip install scikit-learn==1.10.0
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python count_replay.py
 ```
