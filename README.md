@@ -144,6 +144,13 @@ node --test tests/monitor.test.mjs tests/holidays.test.mjs tests/wrapped.test.mj
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python count_replay.py
 ```
 
+The [time-of-year test](docs/feature-replay.md#time-of-year-test) needs seed.py and weather.py first. `switch_rule.py` applies the [switching rule](docs/feature-replay.md#switching-rule) to the live trial and only prints the answer.
+
+```sh
+OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 .venv/bin/python season_replay.py
+.venv/bin/python switch_rule.py
+```
+
 ### Hybrid count shadow
 
 [Paired scores](https://mostly-complainty.vercel.app/api/live?hybrid) · [Protocol](docs/models.md#prospective-hybrid-comparison)
