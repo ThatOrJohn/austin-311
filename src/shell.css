@@ -1,0 +1,190 @@
+/* Tokens, type and page frame. style.css imports this file and pages.mjs
+   inlines it, so keep it free of url() and anything Vite has to resolve. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f8f5ea, #151f1c);
+  --paper: light-dark(#fffdf5, #202e2a);
+  --soft: light-dark(#e9e6d8, #303f38);
+  --line: light-dark(#c6c3b3, #4a584e);
+  --ink: light-dark(#172e29, #f5efdd);
+  --muted: light-dark(#53594e, #c1c4b5);
+  --accent: light-dark(#9f381c, #ff9970);
+  --forest: light-dark(#204f45, #8cc8b0);
+  --focus: light-dark(#0b6e8f, #ffcd64);
+  --gold: #eeb451;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "DM Sans Variable", system-ui, sans-serif;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --mono: "Courier New", monospace;
+  --radius: 4px;
+  --radius-card: 8px;
+  --target: 36px;
+  font: 16px var(--sans);
+  color: var(--ink);
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--accent);
+}
+:root[data-theme="dark"] { color-scheme: dark }
+:root[data-theme="light"] { color-scheme: light }
+@media (pointer: coarse) {
+  :root { --target: 44px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto }
+  ::view-transition-group(root) { animation-duration: .18s }
+}
+* { box-sizing: border-box }
+body { margin: 0; overflow-wrap: break-word }
+h1, h2, h3 { text-wrap: balance }
+p, li { text-wrap: pretty }
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { text-decoration-thickness: 2px }
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+:target { scroll-margin-top: 16px }
+.label {
+  text-transform: uppercase;
+  font: bold 12px/1.3 var(--mono);
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  z-index: 2000;
+  left: 12px;
+  top: -60px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 700;
+}
+.skip:focus { top: 8px }
+
+.site-header > div,
+.site-footer > div,
+.sky > div,
+.page,
+main:not(.home) { width: min(1180px, 92%); margin-inline: auto }
+.site-header > div {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 60px;
+  border-bottom: 3px double var(--ink);
+}
+.site-header a { color: inherit; text-decoration: none }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  min-height: 44px;
+  font: italic 800 30px/1 var(--display);
+  letter-spacing: -.8px;
+  white-space: nowrap;
+}
+.brand span { display: flex }
+.site-header nav { display: flex; gap: 2px }
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+  border-radius: var(--radius);
+}
+.site-header nav a:hover { background: var(--soft) }
+.site-header nav a[aria-current] {
+  text-decoration: underline 3px var(--gold);
+  text-underline-offset: 8px;
+}
+@media (max-width: 900px) {
+  .site-header > div { flex-wrap: wrap; padding-top: 4px }
+  .site-header nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+  }
+  .site-header nav a { min-height: 36px; padding: 0 6px; font-size: 14px }
+  .site-header nav a:first-child { padding-left: 0 }
+  .site-header nav a:last-child { padding-right: 0 }
+  .site-header nav a[aria-current] { text-underline-offset: 6px }
+}
+@media (max-width: 420px) {
+  .brand { font-size: clamp(23px, 7vw, 28px); gap: 5px }
+  .site-header > div { padding-top: 0 }
+  .site-header nav a { padding: 0 4px; font-size: 13px }
+}
+/* The logo already goes home, so drop that link before the row wraps. */
+@media (max-width: 365px) {
+  .site-header nav a:first-child { display: none }
+}
+
+.site-footer {
+  margin-top: 64px;
+  padding: 0 0 40px;
+  background: light-dark(#ece8d8, #101815);
+  border-top: 3px double var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.site-footer .report {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0;
+  padding: 24px 0;
+  font-size: 16px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.site-footer .report img { flex: none; height: auto }
+.site-footer .report strong { display: block; font: 700 22px/1.2 var(--serif); letter-spacing: -.03em }
+.site-footer .report a {
+  flex: none;
+  margin-left: auto;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+.site-footer .report a:hover { background: var(--accent) }
+.site-footer nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px 32px;
+  padding: 28px 0;
+}
+.site-footer ul { list-style: none; margin: 0; padding: 0 }
+.site-footer li { padding: 5px 0 }
+.site-footer nav a { display: inline-block; min-height: 24px; color: var(--ink); font-weight: 600 }
+.site-footer .notes { max-width: 80ch; color: var(--muted) }
+.site-footer .notes p { margin: 0 0 10px; font-size: 13px }
+@media (max-width: 720px) {
+  .site-footer .report { flex-wrap: wrap }
+  .site-footer .report img { width: 72px }
+  .site-footer .report span { flex: 1; min-width: 0; font-size: 15px }
+  .site-footer .report strong { font-size: 19px }
+  .site-footer .report a { width: 100%; text-align: center }
+  .site-footer nav { grid-template-columns: 1fr 1fr }
+}

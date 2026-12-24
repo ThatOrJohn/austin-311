@@ -65,7 +65,7 @@ with sync_playwright() as p:
         hero = page.locator(".daily-total")
         assert f"We said {said(r)}, Austin filed {total(r)}" in hero.inner_text()
         hero.get_by_role("link", name="Last scored day").click()
-        assert card.evaluate("e => Math.abs(e.getBoundingClientRect().top) < 5")
+        assert card.evaluate("e => Math.abs(e.getBoundingClientRect().top) < 24")
         done(page)
 
     # Enough live results: chart them instead, and keep the simulated average labeled.

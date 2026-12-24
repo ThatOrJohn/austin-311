@@ -29,7 +29,7 @@ with sync_playwright() as p:
         expect(dialog).to_contain_text("1-day playing streak")
         dialog.locator(".go").click()
         page.get_by_label("Close game").click()
-        places = page.get_by_label("Jump to an Austin landmark")
+        places = page.get_by_label("Find your neighborhood")
         places.select_option(label="UT Tower")
         expect(page.locator("aside h2")).to_contain_text("UT Tower")
         places.select_option(label="The Domain")

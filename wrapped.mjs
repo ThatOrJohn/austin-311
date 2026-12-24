@@ -86,12 +86,9 @@ export function cardFor(name, r, scope) {
 }
 
 export const CSS = `
-@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/wrapped/fonts/barlow-700.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(/wrapped/fonts/barlow-800-italic.woff2) format("woff2")}
-h1,h2{text-wrap:balance}
 .frame{container-type:inline-size;margin:1.2rem 0 1rem}
 .card{color-scheme:light;background:#fff9e8;color:#193e36;border:2px solid #193e36;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25}
-.card p{margin:0}.card .top{position:relative;padding:1.1rem 1.2rem 1rem}
+.card p{margin:0;max-width:none}.card .top{position:relative;padding:1.1rem 1.2rem 1rem}
 .card .top img{display:none}
 .card .tag{font:700 1.15rem/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#9f381c}
 .card .place{font:italic 800 2.7rem/.95 "Barlow Condensed",sans-serif;margin-top:.45rem;text-wrap:balance}
@@ -116,7 +113,7 @@ h1,h2{text-wrap:balance}
 .card dt{font-size:1.8cqw}.card dd{font-size:1.9cqw}.card dd strong{font-size:3.9cqw}
 .card .foot{display:flex;justify-content:space-between;gap:2cqw;padding:0 3.5cqw 1.6cqw;font-size:1.4cqw}.card .foot span:last-child{white-space:nowrap}
 }
-.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.actions button{font:inherit;font-weight:700;background:none;cursor:pointer}.actions .cta{margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.actions button{cursor:pointer}
 .figures td:not(:first-child),.figures th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .figures thead th{vertical-align:bottom}.figures tbody th{font-weight:400}
 `;
@@ -129,7 +126,7 @@ const cardHtml = (c, esc) => `<div class="frame"><section class="card" aria-labe
 </section></div>`;
 
 // Links alone are shared: the page's preview image carries the card.
-const actions = (slug) => `<div class="actions"><button type="button" class="cta" id="share">Share this page</button><a class="cta" href="/wrapped/cards/${slug}.png" download="311-wrapped-${YEAR}-${slug}.png">Download image</a><span role="status" id="shared"></span></div>
+const actions = (slug) => `<div class="actions"><button type="button" class="cta main" id="share">Share this page</button><a class="cta" href="/wrapped/cards/${slug}.png" download="311-wrapped-${YEAR}-${slug}.png">Download image</a><span role="status" id="shared"></span></div>
 <script>{
 const button=document.getElementById("share"),status=document.getElementById("shared"),url=document.querySelector("link[rel=canonical]").href;let timer;
 button.addEventListener("click",async()=>{

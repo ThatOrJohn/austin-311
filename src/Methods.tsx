@@ -338,7 +338,7 @@ function Results({ scores }) {
         {scores.map((x) => (
           <option key={x.period} value={x.period}>
             {x.period === "live" ? "Live calls" : x.period + " simulation"} ·{" "}
-            {x.n} days
+            {x.n} {x.n === 1 ? "day" : "days"}
           </option>
         ))}
       </select>
@@ -485,11 +485,11 @@ export default function Methods({ get, time, rank, color, Comparison }) {
   }, [ready]);
   if (error)
     return (
-      <main>
+      <main id="main" tabIndex={-1}>
         Archive unavailable. <a href="/behind-the-cloud">Try again</a>
       </main>
     );
-  if (!data) return <main>Reading the forecast archive…</main>;
+  if (!data) return <main id="main" tabIndex={-1}>Reading the forecast archive…</main>;
   return (
     <FieldNotes
       {...{ data, record, view, date, choose, time, rank, color, Comparison }}
@@ -521,7 +521,7 @@ export function FieldNotes({
   ).length;
   const total = sum(totals);
   return (
-    <main className="methods">
+    <main className="methods" id="main" tabIndex={-1}>
       <div className="labintro">
         <div>
           <div className="label">Mostly Complainty / Field notes</div>

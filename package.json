@@ -6,7 +6,7 @@
     "dev": "vite",
     "preview": "vite preview",
     "prebuild": "node unpack.mjs && node pages.mjs",
-    "predev": "node unpack.mjs"
+    "predev": "node unpack.mjs && node pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

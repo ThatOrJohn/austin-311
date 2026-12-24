@@ -39,7 +39,16 @@ export default defineConfig({
           },
         ];
       },
-      configureServer: station,
+      configureServer(server) {
+        station(server);
+        // The dev server answers folder URLs with the homepage, so point the
+        // generated pages at their files.
+        server.middlewares.use((req, _res, next) => {
+          const path = req.url!.split("?")[0];
+          if (/^\/(n|wrapped)\/([\w-]+\/)?$/.test(path)) req.url = path + "index.html";
+          next();
+        });
+      },
       configurePreviewServer: station,
     },
   ],

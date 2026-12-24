@@ -27,7 +27,8 @@ with sync_playwright() as p:
         assert total.inner_text().isdigit()
         assert "Likely range 176–253 · 80% prediction interval" in page.locator(".daily-total").inner_text()
         assert page.locator(".drift tbody th").all_text_contents() == ["7", "30", "90"]
-        assert page.locator(".scrub strong").inner_text().strip() in page.locator(".daily-total").inner_text()
+        assert page.locator(".tiles [aria-current=date]").get_attribute("data-date") == "2026-12-18"
+        assert "Fri, Dec 18, 2026" in page.locator(".daily-total").inner_text()
         radar = page.locator(".viewport").bounding_box()
         assert radar["y"] + 120 <= (844 if w == 390 else 768)
         opacity = page.get_by_role("slider", name="Honeycomb opacity")
@@ -86,11 +87,11 @@ with sync_playwright() as p:
             assert usual + " usual" in button.inner_text()
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
         archive = page.locator(".archive")
-        assert archive.locator("button b").count() == 40
+        assert archive.locator("[data-date]").count() == 40
         archive.get_by_text("Show earlier dates", exact=False).click()
-        assert archive.locator("button b").count() == 140
-        earlier = archive.locator("button b").last
-        earlier_date = earlier.inner_text()
+        assert archive.locator("[data-date]").count() == 140
+        earlier = archive.locator("[data-date]").last
+        earlier_date = earlier.get_attribute("data-date")
         earlier.click()
         page.wait_for_url("**date=" + earlier_date)
         page.locator(".trend span").first.wait_for()
@@ -209,7 +210,7 @@ with sync_playwright() as p:
     mobile.locator(".viewport").evaluate("el => el.scrollIntoView({block:'center'})")
     map_top = round(mobile.locator(".viewport").bounding_box()["y"])
     before = mobile.evaluate("scrollY")
-    mobile.touchscreen.tap(165, map_top + 40)
+    mobile.touchscreen.tap(110, map_top + 40)
     preview.wait_for()
     box = preview.bounding_box()
     assert box["y"] + box["height"] <= 568
@@ -230,7 +231,7 @@ with sync_playwright() as p:
         mobile.reload(wait_until="domcontentloaded")
         mobile.wait_for_selector(".selected-cell")
         mobile.locator(".viewport").evaluate("el => el.scrollIntoView({block:'center'})")
-        mobile.touchscreen.tap(165, map_top + 40)
+        mobile.touchscreen.tap(110, map_top + 40)
         preview.wait_for(timeout=5000)
         assert preview.locator(".area-types em").all_text_contents() == ["52%", "21%", "12%"]
         assert "Potholes" in mobile.locator("aside .area-types").inner_text()
