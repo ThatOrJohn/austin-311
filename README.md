@@ -10,6 +10,10 @@ Open `/?game=rumble` to play Grumble Rumble. Each Austin calendar day seeds five
 
 The landmark menu selects the closest grid center. Counts and probabilities apply to the entire hexagon. The recent chart uses up to seven earlier settled dates in the selected live or replay series. Game answers, streak history and named pins stay in browser storage. A shared forecast identifies a hexagon without sharing its nickname.
 
+## Homepage scorecard
+
+Below the map, `src/Scorecard.tsx` compares the citywide forecast with what Austin filed on the latest scored day, lists that day's most common categories and charts 14 scored days. Live view charts simulated days, labeled as a practice run, until seven live days have results. The long-run average quotes the latest simulated year until 30 live days have results. See [how the totals are calculated](docs/models.md#homepage-scorecard).
+
 ## Neighborhood pages
 
 The build writes static pages to `public/n/` and `public/sitemap.xml` with `pages.mjs`, after `unpack.mjs`. Each City of Austin neighborhood planning area gets a page for the hexagons that hold at least 10% of it. Pages show settled report counts and historical replay accuracy from the public archive, and link to the map for tomorrow's odds. They carry no live forecast. `neighborhoods.json` records each planning area's share of every grid hexagon. To refresh it after the City revises boundaries or grid.json changes, run `.venv/bin/python neighborhoods.py`. Planning areas cover the central city and a few outer areas, so most hexagons have no page.
@@ -22,7 +26,7 @@ The share images in `public/wrapped/cards/` are committed, since the Vercel buil
 
 ## Dashboard performance
 
-The build derives `public/replay/dashboard.json` from the public archive. It combines the map grid, scores, top predictions and outcomes, and seven days of counts and expected values for the default replay chart. The full archive and per-date downloads remain available. The archive initially renders 40 dates and adds up to 100 at a time.
+The build derives `public/replay/dashboard.json` from the public archive. It combines the map grid, scores, top predictions and outcomes, citywide totals, and seven days of counts and expected values for the default replay chart. The full archive and per-date downloads remain available. The archive initially renders 40 dates and adds up to 100 at a time.
 
 To measure the production build, run the preview below and use Chrome Lighthouse on the root URL. Compare the median of three mobile Performance runs with the same live snapshot and throttling. Map tile latency can vary. If the initial Leaflet center or zoom changes, update the two visible tile preloads in `index.html`.
 
@@ -56,9 +60,10 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python replay.py
 .venv/bin/python tests/rumble.py http://127.0.0.1:4173
 .venv/bin/python tests/holiday_browser.py http://127.0.0.1:4173
 .venv/bin/python tests/wrapped_browser.py http://127.0.0.1:4173
+.venv/bin/python tests/scorecard_browser.py http://127.0.0.1:4173
 ```
 
-Run the last four lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
+Run the last five lines while the preview is running. Rebuild the preview after regenerating the replay. For development use `npm run dev`. Local debug commands use state/ledger.json, exclusive locking, immutable dated JSON files and state/public.json. Local runs never update the deployed record. Leave STATE_DIR unset for Vite to read the local public snapshot.
 
 ```sh
 .venv/bin/python pipeline.py run
@@ -134,7 +139,7 @@ After npm run build, run `node tests/methods.mjs` for rendering checks and `.ven
 The dashboard shows citywide 80% prediction intervals and rolling drift metrics. See [interval coverage](docs/models.md#citywide-intervals-and-drift) and [historical model comparisons](docs/models.md#count-experiments). Run the monitor tests with the methodology suite. To repeat the offline comparison after seed.py, install the analysis-only dependency in the local environment.
 
 ```sh
-node --test tests/monitor.test.mjs tests/holidays.test.mjs tests/wrapped.test.mjs
+node --test tests/monitor.test.mjs tests/holidays.test.mjs tests/wrapped.test.mjs tests/totals.test.mjs
 .venv/bin/python -m pip install scikit-learn==1.10.0
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python count_replay.py
 ```

@@ -1,4 +1,5 @@
 import { monitor } from "./src/monitor.mjs";
+import { totals as citywide, record } from "./src/totals.mjs";
 // The Git checkout needs only this public, aggregate archive.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -31,7 +32,7 @@ writeFileSync("public/replay/deck.json", JSON.stringify(deck));
 // Keep full distributions in index.json for downloads and analysis. The UI
 // needs only the winning prediction for each archive row.
 const days = archive.index.days.map(({ date, actual, next }) => ({
-  date,
+  ...citywide(archive[date]),
   actual,
   top: next[0].indexOf(Math.max(...next[0])),
 }));
@@ -42,6 +43,16 @@ writeFileSync(
     cells: archive.index.cells,
     days,
     scores: archive.scores,
+    record: Object.fromEntries(
+      archive.scores.map(({ period }) => [
+        period,
+        record(
+          days
+            .filter(({ date }) => date.startsWith(period))
+            .map(({ date }) => archive[date]),
+        ),
+      ]),
+    ),
     diagnostics: monitor(days.map(({date}) => archive[date]), false),
     recentDays: Object.fromEntries(
       days.slice(-8, -1).map(({ date }) => {
