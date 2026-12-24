@@ -1,7 +1,8 @@
 // Static neighborhood pages and the sitemap, built from the public replay
 // archive (after unpack.mjs) and neighborhoods.json. Search engines get plain
 // HTML; the map stays the place for the daily forecast.
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { wrapped } from "./wrapped.mjs";
 
 const SITE = "https://mostly-complainty.vercel.app";
 const MIN_SHARE = 0.1; // Hexagons holding less of a neighborhood are left off its page.
@@ -70,7 +71,7 @@ const CSS = `
 :root{color-scheme:light dark;--ink:light-dark(#172e29,#f5efdd);--accent:light-dark(#9f381c,#ff9970);--paper:light-dark(#fffdf5,#202e2a);--muted:light-dark(#53594e,#c1c4b5);--line:light-dark(#c6c3b3,#4a584e);--soft:light-dark(#e9e6d8,#303f38);--forest:light-dark(#204f45,#8cc8b0);--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{border-bottom:3px double var(--ink)}header div,main,footer{max-width:46rem;margin:auto;padding:.8rem 1.2rem}
-header div{display:flex;gap:1.2rem;align-items:baseline;flex-wrap:wrap}header a{color:var(--ink);text-decoration:none;font-weight:600}header .brand{font:italic 800 1.35rem var(--serif);margin-right:auto}
+header div{display:flex;gap:.4rem 1rem;align-items:baseline;flex-wrap:wrap}header a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}header .brand{font:italic 800 1.35rem var(--serif);margin-right:auto}
 a{color:var(--accent)}h1{font:700 2.1rem/1.15 var(--serif);margin:1.4rem 0 .5rem}h2{font:700 1.35rem var(--serif);margin:2.2rem 0 .4rem;border-top:1px solid var(--line);padding-top:1.2rem}
 .lede{font-size:1.1rem;color:var(--muted)}.cta{display:inline-block;margin:.6rem 0;padding:.55rem 1rem;border:2px solid var(--ink);border-radius:999px;font-weight:700;color:var(--ink);text-decoration:none}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.8rem;margin:1rem 0}dl div{background:var(--soft);border-radius:8px;padding:.6rem .8rem}dt{font-size:.82rem;color:var(--muted)}dd{margin:0;font:700 1.45rem var(--serif)}
@@ -79,7 +80,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left
 .note{font-size:.88rem;color:var(--muted)}ul.cols{columns:14rem;padding-left:1.1rem}footer{border-top:1px solid var(--line);margin-top:2.5rem}
 `;
 
-function page({ path, title, description, body }) {
+function page({ path, title, description, body, css = "", image, forecasts = true }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -94,14 +95,18 @@ function page({ path, title, description, body }) {
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${SITE}${path}" />
-    <meta name="twitter:card" content="summary" />
-    <style>${CSS}</style>
+    ${image ? `<meta property="og:image" content="${SITE}${image.path}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${esc(image.alt)}" />
+    <meta name="twitter:card" content="summary_large_image" />` : `<meta name="twitter:card" content="summary" />`}
+    <style>${CSS}${css}</style>
   </head>
   <body>
-    <header><div><a class="brand" href="/">Mostly Complainty</a><a href="/">Forecast map</a><a href="/n/">Neighborhoods</a><a href="/behind-the-cloud">Behind the Cloud</a></div></header>
+    <header><div><a class="brand" href="/">Mostly Complainty</a><a href="/">Forecast map</a><a href="/n/">Neighborhoods</a><a href="/wrapped/">Wrapped</a><a href="/behind-the-cloud">Behind the Cloud</a></div></header>
     <main>${body}</main>
     <footer class="note">
-      <p>Report counts are Austin 311 Transportation and Public Works requests from the <a href="https://data.austintexas.gov/d/38mr-dwji">City of Austin open data portal</a>, ${long(first)} – ${long(last)}. Forecast figures on this page come from the historical replay, which re-runs the model as if issued each evening of that period. They are not the live record, which starts later and appears on the <a href="/?view=live">map</a>.</p>
+      <p>Report counts are Austin 311 Transportation and Public Works requests from the <a href="https://data.austintexas.gov/d/38mr-dwji">City of Austin open data portal</a>, ${long(first)} – ${long(last)}. ${forecasts ? `Forecast figures on this page come from the historical replay, which re-runs the model as if issued each evening of that period. They are not the live record, which starts later and appears on the <a href="/?view=live">map</a>.` : "This page carries no forecasts."}</p>
       <p>Counts describe how often people report issues. They do not show a violation, the condition of streets, a repair or anything about the people who live here. Neighborhood boundaries: ${esc(crosswalk.source)}.</p>
     </footer>
   </body>
@@ -187,7 +192,7 @@ for (const hood of hoods) {
   const body = `<p class="note"><a href="/n/">Neighborhoods</a> › ${esc(hood.name)}</p>
 <h1>${esc(hood.name)}: Austin 311 street reports</h1>
 <p class="lede">${esc(hood.name)} covers ${fix(hood.km2)} km². The forecast works on hexagons of about 5 km², so this page follows the ${hood.hexes.length > 1 ? `${hood.hexes.length} hexagons that hold ${pct(covered)} of it` : `hexagon that holds ${pct(covered)} of it`}. The hexagon holding most of it averages ${fix(main.perDay, 2)} Transportation and Public Works reports a day, with at least one report on ${pct(main.anyRate)} of days.</p>
-<a class="cta" href="/?view=live&amp;cell=${hood.hexes[0].id}">See tomorrow’s odds on the map →</a>
+<a class="cta" href="/?view=live&amp;cell=${hood.hexes[0].id}">See tomorrow’s odds on the map →</a> <a class="cta" href="/wrapped/${hood.slug}/">See its 311 Wrapped 2026 →</a>
 ${hexMap(hood)}
 <h2>Reports by month</h2>
 <p>All reports in the outlined hexagons, including parts outside ${esc(hood.name)}.</p>
@@ -222,6 +227,19 @@ writeFileSync(
   }),
 );
 
+// 311 Wrapped. The images in public/wrapped/cards are committed; the rest is rebuilt.
+const review = wrapped({ archive, cats, cells, hoods, inHex, esc, pct, page });
+mkdirSync("public/wrapped/fonts", { recursive: true });
+for (const f of readdirSync("public/wrapped")) if (f !== "cards" && f !== "fonts") rmSync("public/wrapped/" + f, { recursive: true });
+for (const [from, to] of [["700-normal", "700"], ["800-italic", "800-italic"]])
+  copyFileSync(`node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-${from}.woff2`, `public/wrapped/fonts/barlow-${to}.woff2`);
+for (const { path, html } of review.pages) {
+  mkdirSync("public" + path, { recursive: true });
+  writeFileSync("public" + path + "index.html", html);
+  urls.push(path);
+}
+writeFileSync("public/replay/wrapped.json", JSON.stringify(review.cards));
+
 writeFileSync(
   "public/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -230,4 +248,4 @@ ${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}
 </urlset>
 `,
 );
-console.log(hoods.length, "neighborhood pages");
+console.log(hoods.length, "neighborhood pages,", review.pages.length, "Wrapped pages");

@@ -1,0 +1,1520 @@
+{
+ "austin": {
+  "name": "Austin",
+  "headline": "Parking enforcement reports up 30%",
+  "detail": "The biggest change by count: 18,621 in 2025, 24,156 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "78,343",
+    "up 9% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "31% of reports"
+   ],
+   [
+    "Busiest day",
+    "May 11",
+    "403 reports"
+   ]
+  ],
+  "scope": ""
+ },
+ "allandale": {
+  "name": "Allandale",
+  "headline": "Parking enforcement reports up 26%",
+  "detail": "The biggest change by count: 797 in 2025, 1,003 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,947",
+    "up 3% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "25% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jun 25 and Jul 11",
+    "27 reports each"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "barton-hills": {
+  "name": "Barton Hills",
+  "headline": "Parking enforcement reports up 38%",
+  "detail": "The biggest change by count: 1,510 in 2025, 2,080 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "5,390",
+    "up 7% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "39% of reports"
+   ],
+   [
+    "Busiest day",
+    "May 11",
+    "43 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "bouldin-creek": {
+  "name": "Bouldin Creek",
+  "headline": "Parking enforcement reports up 65%",
+  "detail": "The biggest change by count: 3,513 in 2025, 5,811 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "13,231",
+    "up 20% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "44% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 23",
+    "79 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "brentwood": {
+  "name": "Brentwood",
+  "headline": "Parking enforcement reports up 48%",
+  "detail": "The biggest change by count: 713 in 2025, 1,055 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,785",
+    "up 4% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "28% of reports"
+   ],
+   [
+    "Busiest day",
+    "Mar 19",
+    "31 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "central-east-austin": {
+  "name": "Central East Austin",
+  "headline": "Parking enforcement reports up 37%",
+  "detail": "The biggest change by count: 1,195 in 2025, 1,633 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,380",
+    "up 11% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "48% of reports"
+   ],
+   [
+    "Busiest day",
+    "Sep 26",
+    "33 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "chestnut": {
+  "name": "Chestnut",
+  "headline": "Parking enforcement reports up 37%",
+  "detail": "The biggest change by count: 1,195 in 2025, 1,633 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,380",
+    "up 11% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "48% of reports"
+   ],
+   [
+    "Busiest day",
+    "Sep 26",
+    "33 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "coronado-hills": {
+  "name": "Coronado Hills",
+  "headline": "Traffic signal reports down 23%",
+  "detail": "The biggest change by count: 190 in 2025, 147 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "682",
+    "up 2% from 2025"
+   ],
+   [
+    "Most reported",
+    "Traffic signals",
+    "22% of reports"
+   ],
+   [
+    "Busiest day",
+    "Mar 14",
+    "10 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "crestview": {
+  "name": "Crestview",
+  "headline": "Parking enforcement reports up 39%",
+  "detail": "The biggest change by count: 516 in 2025, 717 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,397",
+    "up 14% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "30% of reports"
+   ],
+   [
+    "Busiest day",
+    "May 18",
+    "23 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "dawson": {
+  "name": "Dawson",
+  "headline": "Parking enforcement reports up 28%",
+  "detail": "The biggest change by count: 1,122 in 2025, 1,432 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,786",
+    "up 19% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "38% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 16",
+    "35 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "downtown": {
+  "name": "Downtown",
+  "headline": "Parking enforcement reports up 53%",
+  "detail": "The biggest change by count: 2,991 in 2025, 4,562 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "11,710",
+    "up 12% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "39% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 23",
+    "96 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "east-cesar-chavez": {
+  "name": "East Cesar Chavez",
+  "headline": "Parking enforcement reports up 57%",
+  "detail": "The biggest change by count: 3,580 in 2025, 5,637 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "13,360",
+    "up 16% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "42% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 23",
+    "90 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "east-congress": {
+  "name": "East Congress",
+  "headline": "Parking enforcement reports down 24%",
+  "detail": "The biggest change by count: 576 in 2025, 439 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,463",
+    "down 7% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "30% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 22",
+    "23 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "east-oak-hill": {
+  "name": "East Oak Hill",
+  "headline": "Traffic signal reports down 33%",
+  "detail": "The biggest change by count: 359 in 2025, 240 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "861",
+    "down 12% from 2025"
+   ],
+   [
+    "Most reported",
+    "Traffic signals",
+    "28% of reports"
+   ],
+   [
+    "Busiest day",
+    "Sep 11",
+    "13 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "franklin-park": {
+  "name": "Franklin Park",
+  "headline": "Sidewalk and curb reports up from 49 to 129",
+  "detail": "The biggest change by count from 2025 to 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,648",
+    "down 3% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "24% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 12",
+    "38 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "galindo": {
+  "name": "Galindo",
+  "headline": "Parking enforcement reports up 27%",
+  "detail": "The biggest change by count: 1,301 in 2025, 1,657 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "4,197",
+    "up 20% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "39% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 11",
+    "40 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "garrison-park": {
+  "name": "Garrison Park",
+  "headline": "Traffic signal reports down 16%",
+  "detail": "The biggest change by count: 613 in 2025, 514 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,106",
+    "up 1% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "24% of reports"
+   ],
+   [
+    "Busiest day",
+    "May 11",
+    "34 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "gateway": {
+  "name": "Gateway",
+  "headline": "Traffic signal reports up 53%",
+  "detail": "The biggest change by count: 214 in 2025, 327 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "835",
+    "up 22% from 2025"
+   ],
+   [
+    "Most reported",
+    "Traffic signals",
+    "39% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jan 11",
+    "37 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "georgian-acres": {
+  "name": "Georgian Acres",
+  "headline": "Parking enforcement reports up 31%",
+  "detail": "The biggest change by count: 780 in 2025, 1,025 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,042",
+    "up 13% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "34% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 14",
+    "33 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "govalle": {
+  "name": "Govalle",
+  "headline": "Tree and mowing reports down 38%",
+  "detail": "The biggest change by count: 223 in 2025, 138 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,893",
+    "down 4% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "40% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jun 18",
+    "33 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "hancock": {
+  "name": "Hancock",
+  "headline": "Parking enforcement reports up 38%",
+  "detail": "The biggest change by count: 503 in 2025, 693 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,619",
+    "up 16% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "26% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jan 10",
+    "37 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "heritage-hills": {
+  "name": "Heritage Hills",
+  "headline": "Parking enforcement reports up from 90 to 155",
+  "detail": "The biggest change by count from 2025 to 2026",
+  "facts": [
+   [
+    "All reports",
+    "625",
+    "up 1% from 2025"
+   ],
+   [
+    "Most reported",
+    "Traffic signals",
+    "30% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 18",
+    "17 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "highland": {
+  "name": "Highland",
+  "headline": "Parking enforcement reports up 76%",
+  "detail": "The biggest change by count: 649 in 2025, 1,143 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,044",
+    "up 27% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "38% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 21",
+    "31 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "holly": {
+  "name": "Holly",
+  "headline": "Parking enforcement reports up 20%",
+  "detail": "The biggest change by count: 1,957 in 2025, 2,344 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "6,197",
+    "up 7% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "38% of reports"
+   ],
+   [
+    "Busiest day",
+    "Sep 26",
+    "40 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "hyde-park": {
+  "name": "Hyde Park",
+  "headline": "Parking enforcement reports up 75%",
+  "detail": "The biggest change by count: 814 in 2025, 1,424 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "4,006",
+    "up 13% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "36% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 7",
+    "29 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "johnston-terrace": {
+  "name": "Johnston Terrace",
+  "headline": "Traffic signal reports up 28%",
+  "detail": "The biggest change by count: 188 in 2025, 240 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,497",
+    "up 11% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "29% of reports"
+   ],
+   [
+    "Busiest day",
+    "May 20 and Jul 16",
+    "21 reports each"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "mckinney": {
+  "name": "McKinney",
+  "headline": "Obstruction reports up from 44 to 102",
+  "detail": "The biggest change by count from 2025 to 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,090",
+    "about level with 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "26% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 17",
+    "31 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "mlk": {
+  "name": "MLK",
+  "headline": "Sign reports down 29%",
+  "detail": "The biggest change by count: 400 in 2025, 286 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,113",
+    "down 12% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "36% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 17",
+    "30 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "mlk-183": {
+  "name": "MLK-183",
+  "headline": "Tree and mowing reports down 35%",
+  "detail": "The biggest change by count: 255 in 2025, 166 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,408",
+    "down 12% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "40% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 17 and Jun 15",
+    "24 reports each"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "montopolis": {
+  "name": "Montopolis",
+  "headline": "Obstruction reports up from 47 to 181",
+  "detail": "The biggest change by count from 2025 to 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,245",
+    "up 27% from 2025"
+   ],
+   [
+    "Most reported",
+    "Traffic signals",
+    "27% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 17",
+    "24 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "mueller-rmma": {
+  "name": "Mueller (RMMA)",
+  "headline": "Parking enforcement reports up 28%",
+  "detail": "The biggest change by count: 743 in 2025, 952 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,598",
+    "up 7% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "26% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jan 10",
+    "43 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "north-austin-civic-association": {
+  "name": "North Austin Civic Association",
+  "headline": "Parking enforcement reports up 6%",
+  "detail": "The biggest change by count: 795 in 2025, 840 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,823",
+    "down 3% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "46% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 6",
+    "25 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "north-burnet": {
+  "name": "North Burnet",
+  "headline": "Parking enforcement reports up 16%",
+  "detail": "The biggest change by count: 486 in 2025, 564 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,640",
+    "up 12% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "34% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jun 18",
+    "32 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "north-lamar": {
+  "name": "North Lamar",
+  "headline": "Parking enforcement reports up 15%",
+  "detail": "The biggest change by count: 617 in 2025, 711 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,866",
+    "up 7% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "38% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jun 15",
+    "22 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "north-loop": {
+  "name": "North Loop",
+  "headline": "Parking enforcement reports up 96%",
+  "detail": "The biggest change by count: 374 in 2025, 734 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,757",
+    "up 25% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "42% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 7 and Jun 6",
+    "22 reports each"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "north-shoal-creek": {
+  "name": "North Shoal Creek",
+  "headline": "Parking enforcement reports down 13%",
+  "detail": "The biggest change by count: 806 in 2025, 703 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,237",
+    "down 5% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "31% of reports"
+   ],
+   [
+    "Busiest day",
+    "Aug 27",
+    "29 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "north-university": {
+  "name": "North University",
+  "headline": "Sign reports down 30%",
+  "detail": "The biggest change by count: 950 in 2025, 664 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "5,573",
+    "down 4% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "29% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jan 14",
+    "47 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "old-enfield": {
+  "name": "Old Enfield",
+  "headline": "Parking meter reports down 66%",
+  "detail": "The biggest change by count: 549 in 2025, 186 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "6,263",
+    "down 7% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "29% of reports"
+   ],
+   [
+    "Busiest day",
+    "Mar 16",
+    "45 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "old-west-austin": {
+  "name": "Old West Austin",
+  "headline": "Parking meter reports down 81%",
+  "detail": "The biggest change by count: 386 in 2025, 74 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,066",
+    "down 8% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "39% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 2",
+    "23 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "parker-lane": {
+  "name": "Parker Lane",
+  "headline": "Parking enforcement reports up 48%",
+  "detail": "The biggest change by count: 178 in 2025, 264 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,243",
+    "up 4% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "21% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 12",
+    "18 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "pecan-springs-springdale": {
+  "name": "Pecan Springs-Springdale",
+  "headline": "Sign reports down 26%",
+  "detail": "The biggest change by count: 316 in 2025, 235 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,050",
+    "down 11% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "22% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jul 31",
+    "21 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "pleasant-valley": {
+  "name": "Pleasant Valley",
+  "headline": "Parking enforcement reports up 19%",
+  "detail": "The biggest change by count: 578 in 2025, 689 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,068",
+    "up 1% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "22% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 12",
+    "26 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "riverside": {
+  "name": "Riverside",
+  "headline": "Parking enforcement reports up 27%",
+  "detail": "The biggest change by count: 1,193 in 2025, 1,515 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "4,663",
+    "up 5% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "32% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 12",
+    "41 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "rosedale": {
+  "name": "Rosedale",
+  "headline": "Parking enforcement reports up 59%",
+  "detail": "The biggest change by count: 559 in 2025, 890 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,865",
+    "up 6% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "31% of reports"
+   ],
+   [
+    "Busiest day",
+    "Sep 3",
+    "26 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "rosewood": {
+  "name": "Rosewood",
+  "headline": "Parking enforcement reports up 23%",
+  "detail": "The biggest change by count: 2,545 in 2025, 3,137 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "7,669",
+    "up 6% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "41% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 7",
+    "48 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "south-lamar": {
+  "name": "South Lamar",
+  "headline": "Parking enforcement reports up 26%",
+  "detail": "The biggest change by count: 1,345 in 2025, 1,701 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "4,660",
+    "up 21% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "37% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 11",
+    "40 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "south-manchaca": {
+  "name": "South Manchaca",
+  "headline": "Parking enforcement reports down 10%",
+  "detail": "The biggest change by count: 1,065 in 2025, 961 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,454",
+    "up 9% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "28% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 22",
+    "36 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "south-river-city": {
+  "name": "South River City",
+  "headline": "Parking enforcement reports up 74%",
+  "detail": "The biggest change by count: 2,648 in 2025, 4,616 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "10,603",
+    "up 21% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "44% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 23",
+    "70 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "southeast": {
+  "name": "Southeast",
+  "headline": "Obstruction reports up from 27 to 150",
+  "detail": "The biggest change by count from 2025 to 2026",
+  "facts": [
+   [
+    "All reports",
+    "784",
+    "up 20% from 2025"
+   ],
+   [
+    "Most reported",
+    "Traffic signals",
+    "32% of reports"
+   ],
+   [
+    "Busiest day",
+    "Feb 17",
+    "23 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "st-edwards": {
+  "name": "St. Edward's",
+  "headline": "Parking enforcement reports up 34%",
+  "detail": "The biggest change by count: 780 in 2025, 1,047 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,608",
+    "up 10% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "40% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 16",
+    "28 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "st-john": {
+  "name": "St. John",
+  "headline": "Parking enforcement reports up 67%",
+  "detail": "The biggest change by count: 764 in 2025, 1,276 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,726",
+    "up 21% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "34% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 21",
+    "32 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "sweetbriar": {
+  "name": "Sweetbriar",
+  "headline": "Parking enforcement reports down 23%",
+  "detail": "The biggest change by count: 560 in 2025, 432 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,684",
+    "down 3% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "26% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jan 17",
+    "27 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "triangle-state": {
+  "name": "Triangle State",
+  "headline": "Parking enforcement reports up 75%",
+  "detail": "The biggest change by count: 814 in 2025, 1,424 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "4,006",
+    "up 13% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "36% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 7",
+    "29 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "university-hills": {
+  "name": "University Hills",
+  "headline": "Traffic signal reports down 13%",
+  "detail": "The biggest change by count: 296 in 2025, 258 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,289",
+    "down 4% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "20% of reports"
+   ],
+   [
+    "Busiest day",
+    "Mar 14",
+    "17 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "university-of-texas": {
+  "name": "University of Texas",
+  "headline": "Sign reports down 30%",
+  "detail": "The biggest change by count: 1,115 in 2025, 776 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "6,704",
+    "same as 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "38% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 23",
+    "54 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "upper-boggy-creek": {
+  "name": "Upper Boggy Creek",
+  "headline": "Parking enforcement reports up 38%",
+  "detail": "The biggest change by count: 503 in 2025, 693 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,619",
+    "up 16% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "26% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jan 10",
+    "37 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "west-austin-neighborhood-group": {
+  "name": "West Austin Neighborhood Group",
+  "headline": "Parking meter reports down 79%",
+  "detail": "The biggest change by count: 396 in 2025, 83 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,226",
+    "down 3% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "31% of reports"
+   ],
+   [
+    "Busiest day",
+    "Mar 16",
+    "36 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "west-congress": {
+  "name": "West Congress",
+  "headline": "Parking enforcement reports down 10%",
+  "detail": "The biggest change by count: 918 in 2025, 824 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,641",
+    "up 10% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "31% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 22",
+    "28 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "west-oak-hill": {
+  "name": "West Oak Hill",
+  "headline": "Parking enforcement reports up 61%",
+  "detail": "The biggest change by count: 294 in 2025, 472 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,328",
+    "up 16% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "36% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jun 3",
+    "16 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "west-university": {
+  "name": "West University",
+  "headline": "Sign reports down 30%",
+  "detail": "The biggest change by count: 950 in 2025, 664 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "5,573",
+    "down 4% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "29% of reports"
+   ],
+   [
+    "Busiest day",
+    "Jan 14",
+    "47 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "westgate": {
+  "name": "Westgate",
+  "headline": "Obstruction reports down from 93 to 62",
+  "detail": "The biggest change by count from 2025 to 2026",
+  "facts": [
+   [
+    "All reports",
+    "813",
+    "up 5% from 2025"
+   ],
+   [
+    "Most reported",
+    "Traffic signals",
+    "18% of reports"
+   ],
+   [
+    "Busiest day",
+    "Nov 3",
+    "15 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "windsor-hills": {
+  "name": "Windsor Hills",
+  "headline": "Parking enforcement reports up 50%",
+  "detail": "The biggest change by count: 428 in 2025, 643 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "1,753",
+    "up 14% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "37% of reports"
+   ],
+   [
+    "Busiest day",
+    "Sep 22",
+    "21 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "windsor-park": {
+  "name": "Windsor Park",
+  "headline": "Parking enforcement reports up 54%",
+  "detail": "The biggest change by count: 729 in 2025, 1,126 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "3,418",
+    "up 8% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "33% of reports"
+   ],
+   [
+    "Busiest day",
+    "Apr 7",
+    "30 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "windsor-road": {
+  "name": "Windsor Road",
+  "headline": "Sign reports down 29%",
+  "detail": "The biggest change by count: 1,049 in 2025, 747 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "6,446",
+    "down 3% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "27% of reports"
+   ],
+   [
+    "Busiest day",
+    "Mar 16",
+    "52 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "wooten": {
+  "name": "Wooten",
+  "headline": "Parking enforcement reports up 22%",
+  "detail": "The biggest change by count: 701 in 2025, 855 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "2,649",
+    "up 9% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "32% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 17",
+    "24 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ },
+ "zilker": {
+  "name": "Zilker",
+  "headline": "Parking enforcement reports up 71%",
+  "detail": "The biggest change by count: 2,827 in 2025, 4,841 in 2026",
+  "facts": [
+   [
+    "All reports",
+    "11,014",
+    "up 21% from 2025"
+   ],
+   [
+    "Most reported",
+    "Parking enforcement",
+    "44% of reports"
+   ],
+   [
+    "Busiest day",
+    "Oct 23",
+    "71 reports"
+   ]
+  ],
+  "scope": "Map hexagons shared with nearby areas."
+ }
+}
