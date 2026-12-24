@@ -24,6 +24,7 @@ To measure the production build, run the preview below and use Chrome Lighthouse
 
 - [Architecture and data flow](docs/architecture.md) follows a request from the City feed through replay, live publication, settlement and the dashboard.
 - [Models and evaluation](docs/models.md) traces a forecast date, explains training and scoring, and includes a runnable example using the public archive.
+- [Roadmap](docs/roadmap.md) lists what we plan to build next.
 
 ## Run locally
 
