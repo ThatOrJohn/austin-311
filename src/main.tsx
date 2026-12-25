@@ -755,7 +755,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, pl
     cloud.src = "/cloud.svg";
     skyline.src = "/austin.svg";
     await Promise.allSettled([cloud.decode(), skyline.decode(), document.fonts.ready]);
-    const ink = "#193e36", paper = "#fff9e8", gold = "#ffcd64";
+    const ink = "#143f3e", paper = "#fff9e8", gold = "#ffcd64";
     function line(value: string, font: string, color: string, x: number, y: number, width = 980) {
       ctx.font = font;
       ctx.fillStyle = color;
@@ -765,7 +765,7 @@ function Board({ r, cells, cats, days, idx, live, note, shareRef, recentDays, pl
     ctx.fillRect(0, 0, 1080, 600);
     line("Mostly Complainty", 'italic 800 74px "Barlow Condensed"', ink, 44, 82, 440);
     line((live ? "LIVE FORECAST" : "SIMULATED FORECAST") + "  /  " + fmt(r.date),
-      "bold 25px monospace", "#9f381c", 46, 128, 610);
+      "bold 25px monospace", "#b03a17", 46, 128, 610);
     if (skyline.naturalWidth) ctx.drawImage(skyline, 505, 151, 575, 186);
     if (cloud.naturalWidth) ctx.drawImage(cloud, 837, 16, 210, 156);
     ctx.fillStyle = gold;
