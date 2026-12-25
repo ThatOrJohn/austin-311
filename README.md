@@ -141,6 +141,8 @@ A failure on either feed logs an error, records a separate private traffic/failu
 
 Open /behind-the-cloud or follow the link from a dated forecast. The page loads separately from the dashboard. The build checks the forecast array dimensions and reconciles category totals with all daily counts before writing public/replay/methods.json. Live calls, ingestion times and paired comparisons come from /api/live on page load. The current fit settings come from model-spec.json, shared by station.py and the page. Issued calls retain their own version and timestamps.
 
+Two short animations show how v1 and the hybrid make the map. `src/scenes.ts` draws them and `src/Explainer.tsx` plays them. Both use one simulated day in `src/explainer.json`, the last date in the archive. After regenerating the archive, run `.venv/bin/python explainer.py` to refresh it. The script refits that week and stops if v1 no longer matches the archive. See [what the animations show](docs/models.md#animations).
+
 After npm run build, run `node tests/methods.mjs` for rendering checks and `.venv/bin/python tests/methods_browser.py http://127.0.0.1:4173` against the preview for desktop and mobile checks.
 
 ## Forecast diagnostics and offline count comparisons

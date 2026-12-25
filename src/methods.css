@@ -605,3 +605,54 @@ main.methods {
   flex-wrap: wrap;
   gap: 8px 16px;
 }
+.explainer {
+  margin: 20px 0 28px;
+  padding: clamp(10px, 3vw, 24px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.methods .explainer h3 { margin: 0 }
+.explainer .labrow { display: flex }
+.explainer .labrow button { flex: none; min-width: 84px }
+.explainer canvas {
+  display: block;
+  width: 100%;
+  height: clamp(340px, 52vw, 460px);
+}
+.explainerSteps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.explainerSteps button {
+  padding-inline: 2px;
+  background: transparent;
+  border-color: transparent;
+}
+.explainerSteps button:hover { border-color: var(--forest) }
+.explainerSteps button[aria-current] {
+  background: var(--forest);
+  color: var(--paper);
+}
+.explainer ol {
+  display: grid;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.explainer li {
+  grid-area: 1 / 1;
+  max-width: 76ch;
+  line-height: 1.55;
+  color: var(--muted);
+  opacity: 0;
+}
+.explainer li.now { opacity: 1 }
+@media (max-width: 360px) {
+  .explainerSteps button { font-size: 13px }
+}
+.explainer small { display: block; color: var(--muted) }

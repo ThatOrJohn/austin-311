@@ -118,3 +118,55 @@ with sync_playwright() as pw:
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
         page.close()
     browser.close()
+
+# The two model animations. A fake clock steps through them quickly.
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for calm in (False, True):
+        page = browser.new_page(viewport={"width": 390, "height": 900},
+                                reduced_motion="reduce" if calm else "no-preference")
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.clock.install()
+        page.goto(sys.argv[1] + "/behind-the-cloud?view=replay&date=2025-01-01")
+        for n, last in enumerate(("Odds", "Hybrid")):
+            figure = page.locator(".explainer").nth(n)
+            canvas = figure.locator("canvas")
+            button = figure.locator("figcaption button")
+            now = figure.locator("[aria-current=step]")
+            pixels = lambda: canvas.evaluate("c => c.toDataURL()")
+            canvas.evaluate("c => c.scrollIntoView({block: 'center'})")
+            if calm:
+                # Stills only, and nothing moves until someone presses Play.
+                page.clock.run_for(1000)
+                expect(button).to_have_text("Play")
+                first = pixels()
+                figure.get_by_role("button", name=last).click()
+                still = pixels()
+                assert still != first
+                page.clock.run_for(1000)
+                assert pixels() == still
+                button.click()
+                expect(button).to_have_text("Pause")
+            else:
+                expect(button).to_have_text("Pause")
+                page.clock.run_for(5000)
+                expect(now).not_to_have_text("Usual")
+                button.click()
+                expect(button).to_have_text("Play")
+                paused = pixels()
+                page.clock.run_for(1000)
+                assert pixels() == paused
+                page.evaluate("document.documentElement.dataset.theme = 'dark'")
+                page.wait_for_function("([c, old]) => c.toDataURL() !== old",
+                                       arg=[canvas.element_handle(), paused])
+                page.evaluate("document.documentElement.dataset.theme = 'light'")
+                figure.get_by_role("button", name=last).click()
+            page.clock.run_for(5000)
+            expect(button).to_have_text("Replay")
+            expect(now).to_have_text(last)
+            expect(figure.locator("li.now")).to_have_count(1)
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        assert not errors, errors
+        page.close()
+    browser.close()

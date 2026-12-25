@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./methods.css";
 import Hybrid from "./Hybrid";
+import Explainer from "./Explainer";
 import spec from "../model-spec.json";
 
 const repo = "https://github.com/ThatOrJohn/austin-311/blob/master/";
@@ -700,6 +701,7 @@ export function FieldNotes({
           would leave more empty histories. We keep zeros because quiet days
           teach the model how often nothing happens.
         </p>
+        <Explainer story="v1" cells={cells} color={color} />
         <p>
           For each cell we estimate two weekday baselines, counting days with
           activity for one and individual reports for the other.{" "}
@@ -746,7 +748,7 @@ export function FieldNotes({
             : "Live feed unavailable. Showing simulations only."}
         </p>
       )}
-      <Hybrid time={time} />
+      <Hybrid time={time} cells={cells} color={color} />
       {f?.comparison && <Comparison record={f.comparison} />}
       <section>
         <div className="label">04 / Experiment log</div>

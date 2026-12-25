@@ -67,7 +67,42 @@ try {
   const { counts, actual, at, ...pending } = settled;
   assert.match(render(pending, "live"), /Outcome pending/);
   assert.doesNotMatch(render(pending, "live"), /Observed/);
-  console.log("Archive, grid and live state render checks passed");
+  // The animations describe one archived day in fixed words. A new export has
+  // to match the archive and keep every sentence true.
+  const day = JSON.parse(readFileSync("src/explainer.json"));
+  const call = read(day.date);
+  const { cells } = data;
+  for (const [values, map] of [[day.usual, 1], [day.chance, 2], [day.v1, 3]]) {
+    assert.equal(values.length, cells.length);
+    values.forEach((v, i) => assert.ok(Math.abs(v - call.maps[map][i]) < 0.001));
+  }
+  const page = render(call);
+  assert.equal(page.match(/<canvas/g).length, 2);
+  const busy = day.usual.map((v) => v >= 1);
+  const tallCount = busy.filter(Boolean).length;
+  assert.ok(
+    page.includes(
+      tallCount + " hexagons usually get at least one report. The other " +
+        (cells.length - tallCount) + " are quiet.",
+    ),
+  );
+  // v1 trims the usual, then adds back for recent reports here and next door.
+  const [, usual, , week, month, nearby] = day.weights;
+  assert.ok(usual < 0 && week > 0 && month > 0 && nearby > 0);
+  // The network fades the outskirts and lifts many quiet cells beside busy ones.
+  const beside = (a, b) =>
+    Math.hypot((a[1] - b[1]) * 864, (a[0] - b[0]) * 1000) < 30;
+  const lifted = [[], []];
+  cells.forEach((cell, i) => {
+    if (busy[i]) return;
+    const edge = cells.some((other, j) => busy[j] && beside(cell, other));
+    lifted[Number(edge)].push(day.network[i] > day.usual[i]);
+  });
+  const [outskirts, edges] = lifted.map(
+    (v) => v.filter(Boolean).length / v.length,
+  );
+  assert.ok(outskirts < 0.2 && edges > 0.5, `${outskirts} ${edges}`);
+  console.log("Archive, grid, animation and live state render checks passed");
 } finally {
   await server.close();
 }

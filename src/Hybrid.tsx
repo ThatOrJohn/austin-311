@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Explainer from "./Explainer";
 
 const metrics = [
   ["cellMAE", "All map cells", 5],
@@ -414,7 +415,7 @@ function Results({
   );
 }
 
-export default function Hybrid({ time }) {
+export default function Hybrid({ time, cells, color }) {
   const [report, setReport] = useState<Report>();
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -457,6 +458,7 @@ export default function Hybrid({ time }) {
         forecasts recorded before midnight count. Each date uses the latest
         corrected counts.
       </p>
+      <Explainer story="hybrid" cells={cells} color={color} />
       <div className="trialPanel">
         {failed && (
           <p role="alert">

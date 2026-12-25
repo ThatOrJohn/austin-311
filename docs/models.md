@@ -180,3 +180,11 @@ We chose the split after seeing the network’s quiet-cell results on these date
 The primary measure is mean absolute count error across mapped cell-days. We also compare busy and quiet cells separately and track citywide MAE and signed bias including unmapped reports. Only settled pairs count, using the latest correction once per date. Pending and missed dates are listed separately. The final target normally settles on March 24 after the 72-hour allowance. No score triggers promotion.
 
 Cumulative MAE includes all settled pairs through the selected Austin date. The 7-day rolling chart uses that date and the six preceding Austin calendar days. Partial windows show the number of settled days. Pending and missed dates contribute no observations and never extend the window. The score table always covers the full trial to date. All-cell MAE averages daily errors across the same 314 mapped cells. Quiet-cell MAE divides the sum of absolute errors for quiet cells by the total number of quiet cell-days, since the number of qualifying cells varies. Citywide MAE averages the absolute difference between each day's forecast and actual totals, including unmapped reports.
+
+## Animations
+
+[Behind the Cloud](https://mostly-complainty.vercel.app/behind-the-cloud) animates v1 and the hybrid for December 18, 2026, a simulated date fit on reports through December 14. It shows no live forecasts. [explainer.py](../explainer.py) exports the day and [scenes.ts](../src/scenes.ts) draws it.
+
+Column heights are model output on a square-root scale. Color strength is the forecast divided by the usual weekday count. The sliders sit at v1's seven count weights for that week. The network has 4,077 fitted numbers, including four for each cell and for the unmapped bucket. Its drawing has one light per input and unit, but the blinking and the flight paths are decoration.
+
+On that date the network lowered 207 of the 258 quiet cells and raised 51. It raised 33 of the 54 beside a busy cell and lowered 186 of the other 204.
