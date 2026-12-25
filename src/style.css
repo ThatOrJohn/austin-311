@@ -73,6 +73,14 @@ input[type="range"] { flex: 1; cursor: pointer; accent-color: var(--accent) }
   background: url(/austin.svg) right bottom / contain no-repeat;
   pointer-events: none;
 }
+/* Sunset by day, a full moon in the dark theme. */
+:root[data-theme="dark"] .sky > div::after { background-image: url(/austin.svg#night) }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sky > div::after { background-image: url(/austin.svg#night) }
+}
+@media (min-width: 1101px) {
+  .sky > div::after { width: 46% }
+}
 .sky h1 {
   max-width: 59%;
   margin: 8px 0 12px;
@@ -296,7 +304,7 @@ main:focus { outline: 0 }
 }
 .map .hex {
   fill-opacity: var(--opacity);
-  stroke: light-dark(#fff, #101815);
+  stroke: light-dark(#fff, #0c171a);
   stroke-opacity: min(.66, calc(2 * var(--opacity)));
   transition: fill .35s;
 }
@@ -317,12 +325,12 @@ main:focus { outline: 0 }
   overflow-wrap: anywhere;
   padding: 8px 12px;
   background: #fff9e8;
-  border: 2px solid #193e36;
+  border: 2px solid #143f3e;
   border-radius: 12px;
-  color: #193e36;
+  color: #143f3e;
   font: bold 13px/1.5 var(--sans);
 }
-.radar-tip::first-line { color: #9f381c; font: bold italic 16px var(--serif) }
+.radar-tip::first-line { color: #b03a17; font: bold italic 16px var(--serif) }
 .legend { display: flex; gap: 2px; padding: 14px 16px 8px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums }
 .legend span { flex: 1; text-align: center }
 .legend i { display: block; height: 10px; margin-bottom: 5px }
@@ -346,7 +354,7 @@ aside {
   flex-direction: column;
   padding: 24px;
   color: var(--ink);
-  background: light-dark(#193e36, #203832);
+  background: light-dark(#143f3e, #19353b);
   scroll-margin-top: 8px;
 }
 aside:focus { outline: 0 }
@@ -524,9 +532,9 @@ summary { min-height: 24px; cursor: pointer; font-size: 14px; font-weight: 700; 
   color: #fff9e8;
   border: 0;
   border-radius: var(--radius-card);
-  background: #173f36 repeating-linear-gradient(115deg, transparent 0 12px, #ffffff06 12px 14px);
+  background: #143f3e repeating-linear-gradient(115deg, transparent 0 12px, #ffffff06 12px 14px);
 }
-.rumble:hover { background-color: #245346 }
+.rumble:hover { background-color: #1f5553 }
 .rumble img { width: 84px; height: auto; transform: rotate(-5deg) }
 .rumble small { color: #ffce77; font: bold 12px var(--mono); text-transform: uppercase; letter-spacing: 1px }
 .rumble strong { display: block; font: italic 800 34px/1 var(--display) }
@@ -644,7 +652,7 @@ summary { min-height: 24px; cursor: pointer; font-size: 14px; font-weight: 700; 
     width: min(285px, calc(100% - 62px));
     overflow-y: auto;
     color: #fff9e8;
-    background: #193e36;
+    background: #143f3e;
     border: 1px solid #fff9e8;
     border-radius: var(--radius-card);
     box-shadow: 0 2px 7px #1115;

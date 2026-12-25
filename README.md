@@ -14,6 +14,8 @@ Open `/?game=rumble` to play Grumble Rumble. Each Austin calendar day seeds five
 
 `src/site.mjs` and `src/shell.css` hold the navigation, footer, colors and type for every page. `src/Shell.tsx` renders them in the app and `pages.mjs` writes them into the static pages, so change them there once. The build copies the fonts the static pages use to `public/fonts/`. `public/og.png` is the default share image, a committed file that nothing regenerates.
 
+`public/austin.svg` is the skyline. It shows a sunset, and `austin.svg#night` shows the same scene under a full moon for the dark theme.
+
 `src/Days.tsx` shows one week of forecasts at a time, counted back from the latest day. The map draws its hexagons once and recolors them when the day changes. The current forecast stays on screen until the next one loads.
 
 ## Homepage scorecard

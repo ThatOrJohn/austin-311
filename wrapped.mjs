@@ -87,17 +87,17 @@ export function cardFor(name, r, scope) {
 
 export const CSS = `
 .frame{container-type:inline-size;margin:1.2rem 0 1rem}
-.card{color-scheme:light;background:#fff9e8;color:#193e36;border:2px solid #193e36;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25}
+.card{color-scheme:light;background:#fff9e8;color:#143f3e;border:2px solid #143f3e;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25}
 .card p{margin:0;max-width:none}.card .top{position:relative;padding:1.1rem 1.2rem 1rem}
 .card .top img{display:none}
-.card .tag{font:700 1.15rem/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#9f381c}
+.card .tag{font:700 1.15rem/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#b03a17}
 .card .place{font:italic 800 2.7rem/.95 "Barlow Condensed",sans-serif;margin-top:.45rem;text-wrap:balance}
-.card .lead{background:#193e36;color:#fff9e8;padding:1rem 1.2rem 1.1rem}
+.card .lead{background:#143f3e;color:#fff9e8;padding:1rem 1.2rem 1.1rem}
 .card .lead .big{font:700 2.4rem/1 "Barlow Condensed",sans-serif;color:#ffcd64;text-wrap:balance}
 .card .lead .detail{margin-top:.5rem}
 .card dl{display:grid;gap:.9rem;margin:0;padding:1.1rem 1.2rem}
 .card dl div{background:none;padding:0;border-radius:0}
-.card dt{color:#9f381c;font-weight:700;font-size:.9rem}
+.card dt{color:#b03a17;font-weight:700;font-size:.9rem}
 .card dd{margin:0;font:400 1rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
 .card dd strong{display:block;font:700 1.8rem/1.05 "Barlow Condensed",sans-serif}
 .card .foot{padding:0 1.2rem 1rem;font-size:.82rem;color:#4b5f56}.card .foot span{display:block}

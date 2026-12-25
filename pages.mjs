@@ -97,8 +97,8 @@ function page({ path, title, description, body, css = "", image = COVER, forecas
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script>${THEME}</script>
-    <meta name="theme-color" content="#f8f5ea" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151f1c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbf5e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111f23" media="(prefers-color-scheme: dark)" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans.woff2" crossorigin />
     <link rel="icon" href="/cloud.svg" />
     <title>${esc(title)}</title>
